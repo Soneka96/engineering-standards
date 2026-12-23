@@ -18,7 +18,8 @@ These are in different stages of review; do not assume any is ready for automate
 - Dart backend: **to be specified** when a real backend target is reviewed.
 - [TypeScript web profiles](typescript-web.md): React/application and content-site architecture decisions approved through 105; [TypeScript backend](typescript-backend.md) decisions 106–117 approved, runtime pilot pending.
 - [Java + NeoForge mod](java-neoforge.md): provisional.
-- [C# / native integration](dotnet-native.md): provisional; refine by host/runtime kind.
+- [C# / ASP.NET Core](dotnet-aspnetcore.md): decisions 118–127 approved; implementation pilot pending.
+- [C++ / native integration](cpp-native.md): provisional, separate host/runtime profile.
 
 Language-wide style rules, where needed, will be separated from these application profiles during consolidation. Do not treat different profiles as contradictory merely because their application kinds differ.
 

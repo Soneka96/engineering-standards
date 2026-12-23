@@ -34,4 +34,6 @@ Accepted ADRs:
 
 - [0106–0117: TypeScript backend — reconciled against FleetQR and Elite Jet](0106-0117-typescript-backend.md)
 
+- [0118–0127: C# ASP.NET Core conventions and automatic verification](0118-0127-dotnet-aspnetcore.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
