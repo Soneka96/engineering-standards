@@ -26,6 +26,10 @@ From a consumer with a pinned manifest, use `--source /path/to/engineering-stand
 
 The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 
+## Updating older lockfiles
+
+The dependency resolver writes lockfile schema 2, which records manifest roots separately from the expanded resolved module set. Older schema-1 lockfiles are **not accepted by `--check`**; run the new sync command against the pinned source to regenerate and review the lock before CI verification.
+
 ## Version update
 
 Change the pinned ref, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.

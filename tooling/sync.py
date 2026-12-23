@@ -184,7 +184,9 @@ def check(repo: Path, manifest: dict) -> None:
 
     def read_generated(module: str) -> bytes:
         target = repo / DESTINATION / module
-        if not target.is_file() or target.is_symlink():
+        if (not target.is_file() or target.is_symlink()
+                or (repo / DESTINATION).is_symlink()
+                or any(parent.is_symlink() for parent in target.parents if parent != repo.parent)):
             raise SyncError(f"Missing or unsafe generated standard: {module}")
         content = target.read_bytes()
         if digest(content) != lock["files"].get(module):
@@ -210,7 +212,8 @@ def sync(repo: Path, manifest: dict, source: Path) -> None:
     previous = load_lock(repo)
     def read_source(module: str) -> bytes:
         candidate = source / module
-        if not candidate.is_file() or candidate.is_symlink():
+        if (not candidate.is_file() or candidate.is_symlink()
+                or not candidate.resolve().is_relative_to(source.resolve())):
             raise SyncError(f"Missing or unsafe source module: {module}")
         return candidate.read_bytes()
 

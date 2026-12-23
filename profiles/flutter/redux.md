@@ -2,7 +2,7 @@
 
 [Profile index](../flutter.md)
 
-**FLUTTER-003 — State updates (MUST).** Reducers are pure and synchronous; typed actions represent state transitions. Middleware owns asynchronous effects and calls injected *domain use cases*, not repositories, datasources, HTTP clients or platform APIs directly. For a use-case-backed asynchronous operation, use operation-specific request, success and failure actions. Pure local Redux transitions do not need middleware.
+**FLUTTER-003 — State updates (MUST).** Reducers are pure and synchronous; typed actions represent state transitions. Feature middleware and its injected typed operation handlers own asynchronous effects; operation handlers call injected *domain use cases*, not repositories, datasources, HTTP clients or platform APIs directly. For a use-case-backed asynchronous operation, use operation-specific request, success and failure actions. Pure local Redux transitions do not need middleware.
 
 **FLUTTER-004 — Reading state (MUST).** Selectors are the authoritative read/derivation boundary from Redux. A Redux-connected widget owns a dedicated typed ViewModel built from selectors and dispatch callbacks, with its own StoreConnector. Pure presentational children receive values and callbacks instead of store access. No widget or ViewModel performs domain/data I/O.
 
@@ -22,7 +22,7 @@ UserState copyWith({Optional<UserEntity>? selectedUser}) {
 // copyWith(selectedUser: Optional.ofNullable(null)) clears it.
 ```
 
-**FLUTTER-012 — One selector class per feature (MUST).** Place all feature selectors as typed static methods on one non-instantiable `abstract final class <Feature>Selectors` in `<feature>.selectors.dart`. They are pure and perform no I/O, DI, dispatch, or mutable caching. Do not introduce stray top-level selector functions. ViewModels consume these selectors rather than reading raw Redux structures directly.
+**FLUTTER-012 — One selector class per feature (MUST).** Place all feature selectors as typed static methods on one non-instantiable `abstract final class <Feature>Selectors` in `<feature>.selectors.dart`. They are observationally pure and perform no I/O, DI or dispatch; small private deterministic memoization keyed only by immutable selector inputs is allowed under FLUTTER-084, but not a global mutable state cache. Do not introduce stray top-level selector functions. ViewModels consume these selectors rather than reading raw Redux structures directly.
 
 ```dart
 abstract final class UserSelectors {
@@ -45,11 +45,11 @@ void _onSave(Store<AppState> store, SaveAction action) {
 // _onSave(...) { _refreshItems(store, RefreshItemsAction()); }
 ```
 
-**FLUTTER-015 — typed middleware and reducer handlers (MUST).** Feature middleware action handlers use the named, private `Future<void> _operation(Store store, XxxAction action)` contract for asynchronous handling; take the relevant typed action and store, not an arbitrary list of raw business parameters or `BuildContext`. Handler names remove the `Action` suffix and lowercase the first letter. Synchronous handlers with no asynchronous work use `void` instead of pointless `async`. Each feature reducer uses a typed `FeatureState _operationReducer(FeatureState state, XxxAction action)` function registered through `TypedReducer`/`combineReducers`; follow another codebase's method-signature and naming convention for reducers rather than silently changing the existing action semantics. Every `TypedReducer` registration and its handler have **two `///` comment lines**, the first describing the handled action/condition, the second listing the state fields updated. Reducers remain pure and should generally return one `copyWith()`. Keep rule 007: a middleware operation invokes another middleware operation by dispatching its action, not calling the other handler directly. Framework-level navigation middleware's `call()` is a Redux interface method, not a feature-operation handler and does not have the same `Future<void>` signature.
+**FLUTTER-015 — typed middleware and reducer handlers (MUST).** The coordinating feature middleware's private **action routing** methods use the named `_operation(Store<AppState> store, XxxAction action)` contract and delegate to typed injected operation-handler classes, which expose `Future<void> execute(Store<AppState> store, XxxAction action)` for asynchronous business operations. Router/handler methods take the typed action and Store, never arbitrary business parameters or `BuildContext`. For entirely synchronous routing/handlers use `void`, not pointless `async`. Handler names remove the `Action` suffix and lowercase the first letter. Synchronous handlers with no asynchronous work use `void` instead of pointless `async`. Each feature reducer uses a typed `FeatureState _operationReducer(FeatureState state, XxxAction action)` function registered through `TypedReducer`/`combineReducers`; follow another codebase's method-signature and naming convention for reducers rather than silently changing the existing action semantics. Every `TypedReducer` registration and its handler have **two `///` comment lines**, the first describing the handled action/condition, the second listing the state fields updated. Reducers remain pure and should generally return one `copyWith()`. Keep rule 007: a middleware operation invokes another middleware operation by dispatching its action, not calling the other handler directly. Framework-level navigation middleware's `call()` is a Redux interface method, not a feature-operation handler and does not have the same `Future<void>` signature.
 
 ```dart
 Future<void> _getUsers(Store store, GetUsersAction action) async {
-  // Call the injected use case and dispatch terminal result/failure.
+  await getUsers.execute(store, action); // Delegates to operation handler.
 }
 
 /// Handles a successful user request.
@@ -134,7 +134,7 @@ dynamic call(Store<AppState> store, dynamic action, NextDispatcher next) {
       return; // Rejected: no forward, no write.
     }
     final dynamic result = next(action); // Exactly once, before effects.
-    _saveUser(store, action); // Operation handler, async.
+    saveUser.execute(store, action); // Injected operation handler, async.
     return result;
   }
   return next(action); // Unhandled action still forwarded once.

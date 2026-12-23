@@ -17,6 +17,7 @@ features/organizations/
   entities/organization.entity.ts
   interfaces/i_organization.repository.ts
   repositories/organization.repository.ts
+  datasources/organization.datasource.ts
   dtos/requests/get-organization.request.ts
   dtos/responses/organization.response.ts
 ```

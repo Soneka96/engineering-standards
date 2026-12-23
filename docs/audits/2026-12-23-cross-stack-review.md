@@ -41,7 +41,7 @@ TypeScript TSBACK-006 mandates typed Result/Either for expected failures; older 
 
 ### 9. DovahLink IPC protocol versioning — HIGH
 
-The current private `IpcFrameCodec` states it uses **installation ownership/lifetime proof rather than negotiated protocol version**. A normative requirement for a 'versioned' IPC contract needs explicit definition: package-bound lockstep compatibility may be appropriate, but passing raw internal C++ objects is not. Decide whether independent binary compatibility is required, then specify tests for mismatched versions.
+The current private `IpcFrameCodec` uses **installation ownership/lifetime proof rather than negotiated protocol version or an explicit equal-contract fingerprint**. A normative requirement for a 'versioned' IPC contract needs explicit definition: package-bound lockstep compatibility may be appropriate, but passing raw internal C++ objects is not. Decide whether independent binary compatibility is required, then specify tests for mismatched versions.
 
 ## Preserve as deliberate design choices
 

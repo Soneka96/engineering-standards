@@ -27,7 +27,7 @@ class UserMiddleware {
 final ILoggerService logger = sl<ILoggerService>();
 ```
 
-**FLUTTER-029 — One use case per data-backed business operation (MUST).** Each data-backed business operation has its own operation-specific domain use-case class, exposing `execute()`, even for initially thin CRUD; it depends on repository *interfaces*, not data implementations. Middleware invokes the use case, not the repository or datasource. Group related behavior through domain collaborators where there is genuinely shared logic, rather than a single giant `UserUseCase` with unrelated methods. Pure UI-only selections, navigation, reducers, formatters and other non-data-backed local operations do not require artificial use cases. This follows the cross-stack mandatory business operation use-case contract in ARCH-011; Flutter adds its approved Params and data-layer contracts.
+**FLUTTER-029 — One use case per data-backed business operation (MUST).** Each data-backed business operation has its own operation-specific domain use-case class, exposing `execute()`, even for initially thin CRUD; it depends on repository *interfaces*, not data implementations. The middleware's injected operation handlers invoke use cases, never repositories or datasources. Group related behavior through domain collaborators where there is genuinely shared logic, rather than a single giant `UserUseCase` with unrelated methods. Pure UI-only selections, navigation, reducers, formatters and other non-data-backed local operations do not require artificial use cases. This follows the cross-stack mandatory business operation use-case contract in ARCH-011; Flutter adds its approved Params and data-layer contracts.
 
 ```text
 GetUserUseCase.execute(params) → IUserRepository.getUser(id)
