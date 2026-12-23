@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–031 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–035 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -211,6 +211,46 @@ Request user 1 → Request user 2 → response user 2 → show user 2
 /users/42        # User details destination → registered route
 /users/42?tab=... # Optional in-page state when useful for deep links
 Expanded details panel → local widget state, no mandatory route
+```
+
+**FLUTTER-034 — Composition-only root reducer (MUST).** The application `appReducer` composes feature reducer outputs into `AppState` and preserves original state identity on no-ops; it does not perform authorization decisions, clear individual feature data, call selectors or implement feature policy. Features respond to shared actions through their own reducers in the same dispatch. Application composition and registration are not a second source of business logic.
+
+```dart
+AppState appReducer(AppState state, dynamic action) {
+  final UserState user = userReducer(state.user, action);
+  final ChatState chat = chatReducer(state.chat, action);
+  return state.copyWith(user: user, chat: chat);
+}
+```
+
+**FLUTTER-035 — Per-operation status authority (MUST).** A feature's single Redux state owns each independently observable async operation's status and necessary result/error. Loading, successful completion and failure transitions are driven by that operation's request/success/fail actions and reducer. Do not combine independent operations into a single global `isBusy` that blocks unrelated work; do not duplicate authoritative request status in widget-local booleans. A new form must not inherit stale status from a previous unrelated submission; reset lifecycle status at its actual owning boundary when required. Transient input drafts and focus may remain widget-local.
+
+```dart
+UserState(
+  loadStatus: OperationStatus.loading,
+  saveStatus: OperationStatus.idle,
+)
+```
+
+**FLUTTER-036 — Focused ViewModels (MUST).** A Redux-connected widget owns a dedicated typed ViewModel that exposes only the selected, presentation-ready values and typed dispatch callbacks needed by that widget. Use approved feature selectors to read/derive state; do not expose `Store<AppState>`, full `AppState` or raw feature state objects as a shortcut. Keep independently connected children responsible for their own ViewModels; pure children receive props and callbacks.
+
+```dart
+ProfileViewModel(
+  name: UserSelectors.displayName(state),
+  isLoading: UserSelectors.isLoading(state),
+  onRefresh: () => store.dispatch(GetUserAction()),
+)
+```
+
+**FLUTTER-037 — Feature-owned logout invalidation (MUST).** The session/logout action reaches all applicable feature reducers in the same Redux dispatch. Every feature that owns private, user-scoped state clears its own private snapshots and relevant operation state immediately; the root reducer remains composition-only. Do not defer private-data cleanup to successive middleware-dispatched `ClearFeatureAction` operations or reset unrelated public/application preferences merely because a session changes. Middleware rejects stale requests/results from the former session as required by the previously approved async-safety rule.
+
+```dart
+ChatState chatReducer(ChatState state, dynamic action) {
+  if (action is LogoutAction) {
+    return ChatState.initial();
+  }
+  return combinedChatReducer(state, action);
+}
 ```
 
 ## Review still required before broad adoption
