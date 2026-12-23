@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–063 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–067 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -544,6 +544,40 @@ ProfileScreen
 /unknown         → not-found fallback
 Restricted page  → rejected/redirected for invalid session
 Web history      → Back/Forward and refresh integration checks
+```
+
+**FLUTTER-066 — Route inputs synchronize through the owning Redux action (MUST).** A canonical GoRouter destination's parameters that affect Redux-owned data, selection or presentation are validated and synchronized through the owning feature's typed Redux action before its connected ViewModel reads them through selectors. Do not pass an additional route ID or query parameter to the approved `ViewModel.fromStore(Store<AppState>)` factory, and do not create an alternate globally mutable route context service. Inputs used only by pure presentational widgets may remain widget arguments or local UI state. Route changes must update selection and protect against late results for the previous resource, consistent with Decisions 030 and 031; navigation and state synchronization must not create redundant fetches on rebuild.
+
+```text
+/users/42 → parse and validate id=42 → dispatch(SelectUserAction(42))
+→ UserSelectors.selectedUserId(state) → ProfileViewModel.fromStore(store)
+```
+
+**FLUTTER-067 — Static UI copy stays outside ViewModels (MUST).** Redux-connected ViewModels expose only application-state projections and action callbacks needed by their owning widget. Fixed titles, headings, action labels, icons' accessible labels and other authored static UI copy are obtained from the approved Flutter localization catalog in the widget, not stored as arbitrary ViewModel fields. State-derived display values and formatted domain values may still be exposed through selectors/ViewModels; presentation formatting that depends on local `BuildContext` or locale remains at the correct presentation boundary. Do not hardcode a static English label merely because it is not in the ViewModel.
+
+```dart
+Text(AppLocalizations.of(context)!.profileTitle);
+// ProfileViewModel exposes state-derived name and onSave, not profileTitle.
+```
+
+**FLUTTER-068 — Root infrastructure and feature-owned DI containers (MUST).** Register cross-cutting infrastructure (e.g. `ILoggerService`, HTTP client and root routing dependencies) at the root application composition boundary. Each implemented business feature owns a feature-level injection-container module registering its datasource(s), data repository, domain use cases and feature middleware as needed. The root composition invokes those feature registrations in a controlled order. Avoid empty containers for UI-only future placeholders, avoid moving feature-specific registrations into root, and maintain approved constructor injection and meaningful graph tests. All features use the same application GetIt instance rather than independent competing registries.
+
+```dart
+/// Registers application infrastructure and its implemented features.
+void configureDependencies() {
+  registerCoreInfrastructure();
+  registerUserFeature();
+  registerChatFeature();
+}
+```
+
+**FLUTTER-069 — ARB localization for all visible application text (MUST).** Every opted-in Flutter app uses centralized authored ARB catalogs and generated Flutter localization APIs for **all user-visible application text**, including headers, labels, buttons, visible error strings, empty/loading states, and accessibility announcements. Do not exempt internal tools, prototypes or single-language production experiences from this catalog requirement; a single-language app can still have one ARB locale. Keep static copy in widget/localization rather than Redux ViewModels, and supply interpolated values with typed placeholders. Do not put user-visible strings in Redux actions or domain classes merely to localize them; map typed failures/state to localized presentation text at the UI boundary. Test localized meaningful UI contracts without mechanically asserting every string in every locale.
+
+```json
+{"saveUser": "Save user", "@saveUser": {"description": "Label for saving a user"}}
+```
+```dart
+Text(AppLocalizations.of(context)!.saveUser)
 ```
 
 ## Review still required before broad adoption

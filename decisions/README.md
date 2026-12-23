@@ -21,5 +21,6 @@ Accepted ADRs:
 - [0052–0055: Flutter Equatable, logger, enum docs and JSON fixtures](0052-0055-flutter-equatable-logging-enums-fixtures.md)
 - [0056–0059: Flutter middleware forwarding, DI verification, getter naming and themes](0056-0059-flutter-middleware-di-naming-themes.md)
 - [0060–0063: Flutter ViewModel factories, repositories, widget boundaries and routes](0060-0063-flutter-viewmodels-repositories-widgets-routes.md)
+- [0064–0067: Flutter route inputs, ViewModel copy, feature DI and localization](0064-0067-flutter-routes-viewmodels-di-l10n.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
