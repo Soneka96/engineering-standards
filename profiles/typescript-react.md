@@ -2,6 +2,8 @@
 
 **Status:** Decisions 090–105 approved; implementation pilot and detailed consistency audit pending.
 
+<!-- standards-requires: profiles/typescript.md -->
+
 **REACT-001 (090B, 091A).** Stateful React applications use Redux Toolkit for application-wide state. Distinguish application architecture from content-site architecture even when both use React.
 
 **REACT-002 (092A, 093A).** Use OOP business layers with functional React components and a mandatory dependency injection container. Register infrastructure at root and feature dependencies in feature-owned registration modules. Maintain one registered middleware per feature, coordinating typed operation-handler collaborators injected at composition time. ADR 149 supersedes the former service-locator-at-middleware-boundary permission: never resolve dependencies from the container inside action handling or business operations. Repositories, datasources and use cases use constructor injection. Widgets, ViewModels and selectors must not resolve business dependencies. Use runtime tokens or class identifiers for typed resolution; TypeScript generic types alone are erased at runtime.

@@ -8,7 +8,7 @@
 | 107 custom | Hono + Hono Forge as default, observed in both current projects. |
 | 108 custom | Feature-first controllers/services/usecases/repositories/dtos; no mandatory backend `presentation/` directory. |
 | 109 A | OOP controllers and centrally composed routing. |
-| 110 A | Prisma preferred ORM; datasource only when useful, avoid direct SQL by default. |
+| 110 A | Prisma preferred ORM; mandatory distinct datasource for each actual external source (ADR 152 supersedes the optional-boundary wording); avoid direct SQL by default. |
 | 111 A | Typed Result/Either for expected business failures. |
 | 112 B + clarification | Native HTTP statuses, typed response DTOs, consistent error envelope. Success envelopes allowed where meaningful, not universally required. |
 | 113 custom | Declarative route/controller guards; verified identity and resource-level permissions. |

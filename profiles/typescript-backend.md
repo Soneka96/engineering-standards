@@ -4,6 +4,8 @@
 
 ## Architecture and feature boundaries
 
+<!-- standards-requires: profiles/typescript.md -->
+
 **TSBACK-001 (106).** Follow the established current FleetQR / Elite Jet backend structure: HTTP Controller → feature application Service (only when it owns useful endpoint orchestration, caching or composition) → operation-specific UseCase → domain repository interface → data repository → dedicated datasource (mandatory for each actual external source) → external persistence or service. Keep use cases and business rules independent of Hono, Prisma and request contexts. Feature services must not simply become an excuse to duplicate use case logic; thin forwarding services may be consolidated where not required by the established application API. Compared with Flutter, the backend has neither UI ViewModels nor Redux state; it owns HTTP presentation at the controller boundary.
 
 ```text

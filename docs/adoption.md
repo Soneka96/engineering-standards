@@ -24,7 +24,7 @@ python tooling/sync.py --repo ../Steadings --check
 
 From a consumer with a pinned manifest, use `--source /path/to/engineering-standards` or omit `--source` to fetch the exact commit via Git.
 
-The check option is offline and checks that every managed local copy matches the lockfile plus the selected module list. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
+The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 
 ## Version update
 
@@ -34,9 +34,9 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 
 - Local project-specific rule overrides are documented and reviewed, not dynamically interpreted or merged into Markdown.
 - No automatic rewriting of `AGENTS.md`/`CLAUDE.md` and no automatic code refactoring.
-- The initial tool distributes selected file paths, not transitive Markdown links. Select linked files explicitly when agents must read them offline.
+- Normative profile dependencies use explicit `<!-- standards-requires: path.md, ... -->` markers, resolved transitively from manifest roots. The resolver validates allowed paths, rejects dependency cycles, and hashes all resolved files. Ordinary informational Markdown links are not implicit dependencies.
 - Standard updates are controlled by an explicit adoption PR; do not overwrite staged work or files outside `ai/standards/`.
 
 ## Modular Flutter and commit hooks
 
-Select profiles/flutter.md and every linked profiles/flutter/*.md module explicitly in the manifest, plus workflows/commit-hooks.md. Adopt incrementally; record existing deviations and approved exceptions. Hook installation is explicit and pending tested executable distribution; Markdown sync alone does not install hooks.
+Select `profiles/flutter.md` once; its mandatory submodules resolve transitively. Select `workflows/commit-hooks.md` for its *documented contract*. Executable hook installation is not part of Markdown synchronization; it is assigned to a later Claude session. Adopt incrementally; record existing deviations and approved exceptions. Hook installation is explicit and pending tested executable distribution; Markdown sync alone does not install hooks.
