@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–059 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–063 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -491,6 +491,59 @@ Text(
   'Profile',
   style: Theme.of(context).textTheme.titleLarge,
 );
+```
+
+**FLUTTER-062 — Mandatory Store-only ViewModel factory (MUST).** Every independently Redux-connected widget's typed immutable ViewModel exposes `factory <Widget>ViewModel.fromStore(Store<AppState> store)` as its canonical Redux converter. The factory reads state through approved feature selectors and creates only its widget's needed typed dispatch callbacks. It accepts the Store as its **only argument**; do not introduce additional route IDs, local widget inputs or direct use cases/repositories into this signature. Route identity and in-page inputs are owned at their appropriate navigation/feature or widget boundary, without inventing parallel state or leaking full Redux state. Plain presentational widgets that do not connect to Redux do not require a ViewModel or factory. Preserve the previously approved constructor-fields-before-constructors order and `Equatable` equality excluding callbacks.
+
+```dart
+/// Immutable presentation values for the profile widget.
+class ProfileViewModel extends Equatable {
+  /// Displayed profile name.
+  final String name;
+  /// Reloads the profile.
+  final void Function() onRefresh;
+
+  /// Creates profile presentation values and callbacks.
+  const ProfileViewModel({required this.name, required this.onRefresh});
+
+  /// Builds the presentation contract from the application store.
+  factory ProfileViewModel.fromStore(Store<AppState> store) =>
+      ProfileViewModel(
+        name: UserSelectors.name(store.state),
+        onRefresh: () => store.dispatch(GetUserAction()),
+      );
+
+  /// Equality-relevant presentation values, excluding callbacks.
+  @override
+  List<Object> get props => <Object>[name];
+}
+```
+
+**FLUTTER-063 — Domain repository I-prefix and separate Data implementation (MUST).** Declare each domain repository interface as `I<Resource>Repository` under `domain/repositories/i_<resource>.repository.dart`; implement it in Data as `<Resource>Repository` under `data/repositories/<resource>.repository.dart`. Do not use an `Impl` suffix, place the domain interface in Data, or co-locate a domain repository interface with its Data implementation: cross-layer separation takes precedence over the earlier narrow allowance to co-locate an interface with a same-layer service/datasource. Domain use cases depend on the `I` interface, with GetIt composition wiring concrete implementations.
+
+```text
+features/user/domain/repositories/i_user.repository.dart
+    → abstract class IUserRepository
+features/user/data/repositories/user.repository.dart
+    → class UserRepository implements IUserRepository
+```
+
+**FLUTTER-064 — Extract widgets by cohesive responsibility (MUST).** Keep the approved `Screen` and `Widget` categories, **without** an obligatory Section category. Extract a named Widget when it owns substantial presentation composition, its own state/interaction (such as a form's draft/validation), an independent Redux connection or a genuinely reusable contract. Do not generate trivial wrappers for each label, padding element or visual row. Keep related controllers, validation, focus and widget-local draft state together unless a child has an independent interaction responsibility. Parent widgets pass only needed typed values/callbacks—not another widget's full ViewModel.
+
+```text
+ProfileScreen
+  ├─ ProfileFormWidget (draft/validation ownership)
+  ├─ AvatarWidget (reusable)
+  └─ title Text (inline; no pointless wrapper)
+```
+
+**FLUTTER-065 — Full navigation contract verification (MUST).** For every registered independently navigable page destination, verify its canonical named route/path, actual navigation from applicable UI entry points and correct selected destination. Cover direct URL/deep-link entry, valid/invalid path and query handling, missing destinations and access/role/session guards as relevant. On Flutter web, cover refresh and browser Back/Forward at the appropriate integration/runtime level; do not pretend a unit/widget test proves browser runtime behavior. Test single-store/shell continuity where route changes must preserve it. Security and authorization remain enforced by the backend, not merely hidden via route guards. Prefer representative shared test helpers over repetitive tests of framework internals, but do not omit individual destination contract coverage.
+
+```text
+/settings/account → registered destination, valid deep link
+/unknown         → not-found fallback
+Restricted page  → rejected/redirected for invalid session
+Web history      → Back/Forward and refresh integration checks
 ```
 
 ## Review still required before broad adoption

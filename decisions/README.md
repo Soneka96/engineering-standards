@@ -20,5 +20,6 @@ Accepted ADRs:
 - [0048–0051: Flutter exceptions, async flow, const and collection contracts](0048-0051-flutter-errors-async-const-collections.md)
 - [0052–0055: Flutter Equatable, logger, enum docs and JSON fixtures](0052-0055-flutter-equatable-logging-enums-fixtures.md)
 - [0056–0059: Flutter middleware forwarding, DI verification, getter naming and themes](0056-0059-flutter-middleware-di-naming-themes.md)
+- [0060–0063: Flutter ViewModel factories, repositories, widget boundaries and routes](0060-0063-flutter-viewmodels-repositories-widgets-routes.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
