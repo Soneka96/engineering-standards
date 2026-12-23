@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–071 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–075 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -614,6 +614,55 @@ AppRoutes.profile → AppRouteAccess.authenticated
 AppRoutes.admin   → AppRouteAccess.admin
 GoRouter guard    → checks verified session and required access policy
 Backend endpoint  → independently enforces actual resource permissions
+```
+
+**FLUTTER-074 — Datasources throw typed external exceptions (MUST).** A datasource returns the source's data-layer model on success and throws an appropriate typed external/transport/storage exception for an expected source failure. It does **not** return `Either<Failure, Model>`, reference application-domain `Failure` types or translate external errors to final domain semantics itself. Its owning repository catches recognized exceptions, maps them into the centralized Failure hierarchy and returns `Either<Failure, Entity>`; a domain use case carries that contract to middleware. Unexpected implementation errors must continue to surface as exceptions rather than being converted to normal business outcomes. Applies consistently to remote and local datasources.
+
+```text
+UserRemoteDatasource.getUser() → UserModel or throws NotFoundException
+UserRepository.getUser() → Right(UserEntity) or Left(Failure)
+GetUserUseCase.execute(params) → Either<Failure, UserEntity>
+```
+
+**FLUTTER-075 — Shared injected IExceptionMapper (MUST).** Maintain exactly one shared `IExceptionMapper` domain-safe exception-to-Failure mapping contract with a concrete implementation composed through GetIt. Repositories use this central mapper, injected through their constructors, for recognized expected datasource exceptions rather than independently recreating common mapping tables. The mapping remains capable of expressing meaningful typed domain failures; pass operation context where necessary without making the mapper depend on widget or network layers. Typed catches remain preferred, and an unexpected defect is logged/rethrown only at a legitimate boundary, not blindly mapped to a recoverable `Failure`. Do **not** acquire the mapper via `sl<IExceptionMapper>()` within a repository method, preserving Decision 022.
+
+```dart
+/// Repository for user data.
+class UserRepository implements IUserRepository {
+  final IUserRemoteDatasource datasource;
+  final IExceptionMapper exceptionMapper;
+
+  /// Creates the user repository with its required collaborators.
+  UserRepository(this.datasource, this.exceptionMapper);
+
+  /// Returns a user or an expected failure.
+  Future<Either<Failure, UserEntity>> getUser(int id) async {
+    try {
+      final UserModel model = await datasource.getUser(id);
+      return Right(model);
+    } on NotFoundException catch (error) {
+      return Left(exceptionMapper.mapExceptionToFailure(error));
+    }
+  }
+}
+```
+
+**FLUTTER-076 — ARB parity plus meaningful UI translation tests (MUST).** Keep the mandatory all-locale ARB key/ICU-placeholder parity gate and generated localization checks. Widget tests verify observable localized rendering, substitutions, error text and accessibility strings **when the owning widget has meaningful localization behavior**; do not mechanically test every translated key in every locale for every widget solely because ARB exists. Test distinct locale-specific behavior or layout differences when they are materially relevant. Align localized widget group names with the approved FleetQR test naming scheme, using a flat `<Widget> translations` group when needed.
+
+```text
+CI → ARB key and ICU placeholder parity for every supported locale.
+ProfileWidget translations → verifies meaningful interpolated profile message.
+ErrorWidget translations → verifies localized error presentation.
+```
+
+**FLUTTER-077 — Complete Redux behavior tests per handled action (MUST).** Test middleware through the public action-handling/dispatch contract, grouped by each handled action using the approved FleetQR names. Verify `next(action)` forwarding exactly once **before side effects** on accepted requests, no forwarding or effect for validly rejected requests, exact materially relevant use-case arguments, and the correct typed terminal Success/Fail action and payloads. Test reducer action groups against complete meaningful transitions—data, per-operation status, error and retained fields **together in each scenario**—including session invalidation, stale request protection and no-op identity when contractually relevant. Do not directly test private middleware handlers or duplicate framework combineReducers logic. Tests cover relevant guard and failure branches, not gratuitous permutations.
+
+```text
+SaveUserAction middleware group:
+  accepted → next(action) then use case, terminal Success/Fail
+  duplicate pending write → no next, no use case
+SaveUserSuccessAction reducer group:
+  saved data + saveStatus + error + retained unrelated fields
 ```
 
 ## Review still required before broad adoption
