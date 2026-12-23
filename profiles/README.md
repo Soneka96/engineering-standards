@@ -2,13 +2,21 @@
 
 ## Mandatory selection rule
 
-**PROF-001 — Same stack, same architecture (MUST).** A language + framework/runtime + application-kind combination has one centrally owned canonical architecture. Every consuming project using that combination follows the same default contracts for feature organization, dependency direction, state, responsibilities, naming, and testing. One project's accidental layout or an agent's preferences do not constitute a new architecture.
+**PROF-001 — Same stack, same architecture (MUST).**
+- A language + framework/runtime + application-kind combination has one centrally owned canonical architecture.
+- Every project using that combination follows the same default contracts for feature organization, dependency direction, state, responsibilities, naming and testing.
+- One project's accidental layout or an agent's preferences are not a new architecture.
 
 **PROF-002 — Distinct application kinds (MUST).** Language alone is insufficient to identify an architecture: Dart + Flutter application is distinct from Dart backend; TypeScript + React frontend is distinct from TypeScript backend. Shared language style may apply to both, but their architectural profiles differ.
 
-**PROF-003 — Stack specificity and exceptions (MUST).** Consumers select all applicable profiles in the standards manifest. Project-specific constraints may add rules, not silently replace the common stack architecture. An incompatible need requires an approved, narrowly scoped exception or a new centrally reviewed profile.
+**PROF-003 — Stack specificity and exceptions (MUST).**
+- Consumers select all applicable profiles in the standards manifest.
+- Project-specific constraints may add rules, not silently replace the common stack architecture.
+- An incompatible need requires an approved, narrowly scoped exception or a new centrally reviewed profile.
 
-**PROF-004 — No arbitrary framework conversions (MUST).** An agent must not introduce a new application architecture or switch a framework, state solution, or layering standard without approved architecture changes. Do not adopt a profile that holds only placeholder guidance.
+**PROF-004 — No arbitrary framework conversions (MUST).**
+- Without approved architecture changes, an agent does not introduce a new application architecture or switch framework, state solution or layering standard.
+- Do not adopt a profile that holds only placeholder guidance.
 
 ## Profiles
 

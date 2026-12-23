@@ -4,7 +4,12 @@
 
 **FLUTTER-017 — Flutter testing direction (MUST).** Tests are source-mirrored, behavior-oriented and single-subject, and follow the general rules in `testing/verification.md`.
 
-**FLUTTER-020 — Group tests by method/behavior (MUST).** Put every Dart unit/widget test inside one meaningful `group()` describing its subject method, action or observable behavior, including a test file with only one test. Prefer flat groups rather than adding nested levels for ordinary suites. Name tests for the actual condition and outcome, not vague formulations such as "works". Keep source-to-test mirroring (FLUTTER-025) and behavior-first verification (TEST-001); avoid testing the same framework mechanics repeatedly.
+**FLUTTER-020 — Group tests by method/behavior (MUST).**
+- Put every Dart unit/widget test inside one meaningful `group()` naming its method, action or observable behavior, even a file with one test.
+- Prefer flat groups over nested levels for ordinary suites.
+- Name tests for the actual condition and outcome, not vague phrases such as "works".
+- Keep source-to-test mirroring (FLUTTER-025) and behavior-first verification (TEST-001).
+- Avoid testing the same framework mechanics repeatedly.
 
 ```dart
 group('Method execute() behaves correctly', () {
@@ -14,7 +19,9 @@ group('Method execute() behaves correctly', () {
 });
 ```
 
-**FLUTTER-021 — Runtime type assertions only when meaningful (MUST).** In tests of statically typed Dart values, assert the observed outcome once; do not require a separate `isA<bool>()` or `isA<int>()` assertion simply because the expected value is primitive. Assert runtime types when they are part of the observable contract, such as untrusted `dynamic` JSON data, polymorphic results, serialization contracts or typed exception variants.
+**FLUTTER-021 — Runtime type assertions only when meaningful (MUST).**
+- For statically typed values, assert the observed outcome once; no separate `isA<bool>()` or `isA<int>()` just because the value is primitive.
+- Assert runtime types when they are part of the observable contract: untrusted `dynamic` JSON, polymorphic results, serialization contracts or typed exception variants.
 
 ```dart
 expect(viewModel.isEnabled, true); // No redundant isA<bool>().
@@ -22,14 +29,24 @@ expect(viewModel.isEnabled, true); // No redundant isA<bool>().
 // expect(json['enabled'], isA<bool>());
 ```
 
-**FLUTTER-022 — Mocktail test doubles (MUST).** Use `mocktail` for collaborator mocks in Flutter unit and widget tests. Declare explicit `Mock` implementations for meaningful dependency seams; use `Fake` implementations where Mocktail requires typed fallback values via `registerFallbackValue`. Do not create manual stub implementations simply as an alternative mocking framework, and do not mock the subject under test. Avoid speculative mocks and unnecessary interaction assertions. Deterministic fixtures and real/simple value objects do not require mocking.
+**FLUTTER-022 — Mocktail test doubles (MUST).**
+- Use `mocktail` for collaborator mocks in unit and widget tests.
+- Declare explicit `Mock` implementations for meaningful dependency seams.
+- Use `Fake` implementations where Mocktail needs typed fallback values via `registerFallbackValue`.
+- Do not write manual stubs as an alternative mocking framework.
+- Do not mock the subject under test.
+- Avoid speculative mocks and unnecessary interaction assertions.
+- Deterministic fixtures and real/simple value objects need no mocking.
 
 ```dart
 class MockUserRepository extends Mock implements IUserRepository {}
 class FakeUserParams extends Fake implements UserParams {}
 ```
 
-**FLUTTER-025 — Source-mirrored unit tests, separate integrations (MUST).** Dart unit tests mirror the path and responsibility of the production subject under `test/`, using `_test.dart` on the source's basename; explicit filename suffixes are retained. Runtime integration, multi-layer and true end-to-end flows live in their own clearly named `integration_test/` suite or integration-specific locations and are not disguised as unit tests for an individual class. These suites may test cross-boundary behavior but must still use isolated data and respect the general verification rules.
+**FLUTTER-025 — Source-mirrored unit tests, separate integrations (MUST).**
+- Unit tests mirror the production subject's path and responsibility under `test/`, named `_test.dart` on the source basename, keeping explicit suffixes.
+- Runtime integration, multi-layer and end-to-end flows live in their own clearly named `integration_test/` suite or integration-specific locations, not disguised as unit tests of one class.
+- Those suites may test cross-boundary behavior, with isolated data and the general verification rules.
 
 ```text
 lib/features/user/domain/get_user.usecase.dart
@@ -38,7 +55,21 @@ test/features/user/domain/get_user.usecase_test.dart
 integration_test/user_login_flow_test.dart
 ```
 
-**FLUTTER-038 — Exact test naming (MUST).** Apply this subject-specific naming scheme for authored Flutter unit and widget tests, not loose free-form labels. Behavioral method groups use `Method <method>() behaves correctly`; test cases include the named method, action and observable result. ViewModel groups use `Class <Name> behaves correctly` and middleware groups are named `<Action> is processed correctly by <Feature>Middleware`, one per action; reducer groups name their action. Widget groups use the category names `<Widget> composition`, `<Widget> interactions`, `<Widget> accessibility`. Preserve the exact use of `with the correct parameters` when testing relevant argument/payload equality, and keep group/test names independently informative rather than vague claims like "works as expected". Do not introduce nested groups, per FLUTTER-020.
+**FLUTTER-038 — Exact test naming (MUST).**
+- Name authored unit and widget tests by subject, not with loose free-form labels:
+
+| Subject | Group name |
+| --- | --- |
+| Method | `Method <method>() behaves correctly` |
+| ViewModel | `Class <Name> behaves correctly` |
+| Middleware, one group per action | `<Action> is processed correctly by <Feature>Middleware` |
+| Reducer | names its action |
+| Widget | `<Widget> composition`, `<Widget> interactions`, `<Widget> accessibility` |
+
+- Test cases include the named method, action and observable result.
+- Use exactly `with the correct parameters` when testing relevant argument/payload equality.
+- Group and test names are independently informative, not vague like "works as expected".
+- No nested groups (FLUTTER-020).
 
 ```dart
 group('Method getUser() behaves correctly', () {
@@ -48,9 +79,20 @@ group('Method getUser() behaves correctly', () {
 });
 ```
 
-**FLUTTER-039 — Only meaningful behavior warrants a direct test (MUST).** Do not create a test file merely because a production class exists. Test application-owned logic, transformations and contracts that can regress; plain entities, data-only Params, trivial getters and mechanical `Equatable.props` or `copyWith()` implementations do not require isolated test files. Validate model JSON serialization—including inherited model/entity fields—through meaningful `fromJson()`/`toJson()` boundary tests, and validate use-case outcomes through the operation's tests. This rule controls *test existence*, not the source-mirroring rule (FLUTTER-025) for tests that do exist.
+**FLUTTER-039 — Only meaningful behavior warrants a direct test (MUST).**
+- Do not create a test file merely because a production class exists.
+- Test application-owned logic, transformations and contracts that can regress.
+- Plain entities, data-only Params, trivial getters and mechanical `Equatable.props` or `copyWith()` need no isolated test files.
+- Validate model JSON serialization, including inherited fields, through meaningful `fromJson()`/`toJson()` boundary tests.
+- Validate use-case outcomes through the operation's tests.
+- This rule controls whether a test exists; FLUTTER-025 controls where existing tests go.
 
-**FLUTTER-040 — Local test setup where genuinely shared (MUST).** Arrange per-file minimal mocks and fixtures before `main()` as appropriate; place `setUp()` in `main()` only for state/resources needed by all groups, and within a particular `group()` for group-specific setup. Use `tearDown()`/`addTearDown()` for real resource cleanup. Prefer small file-local `pump<Widget>()` or build helpers to repeated expensive widget harness wiring; do not build a generic shared test infrastructure solely to avoid a few obvious setup lines.
+**FLUTTER-040 — Local test setup where genuinely shared (MUST).**
+- Arrange minimal per-file mocks and fixtures before `main()` as appropriate.
+- Put `setUp()` in `main()` only for state/resources all groups need; put group-specific setup inside its `group()`.
+- Use `tearDown()`/`addTearDown()` for real resource cleanup.
+- Prefer small file-local `pump<Widget>()` or build helpers over repeated widget harness wiring.
+- Do not build generic shared test infrastructure just to avoid a few obvious setup lines.
 
 ```dart
 setUp(() => store = createTestStore());
@@ -60,14 +102,24 @@ group('Method getUser() behaves correctly', () {
 });
 ```
 
-**FLUTTER-041 — Widget tests target observable contracts (MUST).** Test application-owned interactions, visible loading/success/error states, accessibility and materially important custom layout/composition contracts. Do not assert incidental Flutter framework wrappers, static default properties or every constructor parameter merely to boost test counts. Use stable keys (FLUTTER-023) and user-visible semantics for identification; verify mock callback/dispatch effects when relevant. Golden/image snapshots are optional only for stable visual contracts with a demonstrated regression risk, not the default for every widget.
+**FLUTTER-041 — Widget tests target observable contracts (MUST).**
+- Test application-owned interactions, visible loading/success/error states, accessibility and materially important custom layout/composition contracts.
+- Do not assert incidental framework wrappers, static default properties or every constructor parameter to boost test counts.
+- Identify elements with stable keys (FLUTTER-023) and user-visible semantics.
+- Verify mock callback/dispatch effects when relevant.
+- Golden/image snapshots are optional, only for stable visual contracts with a demonstrated regression risk.
 
 ```dart
 await tester.tap(find.byKey(const Key('save-user')));
 verify(() => onSave()).called(1);
 ```
 
-**FLUTTER-057 — Central JSON fixtures by feature (MUST).** Authored reusable JSON test fixtures live under `test/files/<feature>/`, rather than in test-adjacent fixture directories. Tests that require a fixture load it through a single reusable test-only reader, with deterministic inputs and no dependency on live services. Meaningfully distinct JSON data may be inlined in a test when a file adds no value; this exception does not authorize parallel fixture-file directory conventions. Do not create large fixture libraries speculatively: add a file when the test genuinely needs representative payload data.
+**FLUTTER-057 — Central JSON fixtures by feature (MUST).**
+- Authored reusable JSON fixtures live under `test/files/<feature>/`, not in test-adjacent fixture directories.
+- Tests load fixtures through one reusable test-only reader, with deterministic inputs and no live services.
+- Meaningfully distinct JSON may be inlined in a test when a file adds no value; this does not allow parallel fixture-directory conventions.
+- Do not create large fixture libraries speculatively.
+- Add a fixture file only when a test genuinely needs representative payload data.
 
 ```text
 test/files/user/user_success.json
@@ -75,7 +127,12 @@ test/files/chat/chat_history.json
 test/files/files_reader.dart
 ```
 
-**FLUTTER-076 — ARB parity plus meaningful UI translation tests (MUST).** Keep the mandatory all-locale ARB key/ICU-placeholder parity gate and generated localization checks. Widget tests verify observable localized rendering, substitutions, error text and accessibility strings **when the owning widget has meaningful localization behavior**; do not mechanically test every translated key in every locale for every widget solely because ARB exists. Test distinct locale-specific behavior or layout differences when they are materially relevant. Align localized widget group names with the test naming scheme (FLUTTER-038), using a flat `<Widget> translations` group when needed.
+**FLUTTER-076 — ARB parity plus meaningful UI translation tests (MUST).**
+- Keep the mandatory all-locale ARB key/ICU-placeholder parity gate and generated localization checks.
+- When a widget has meaningful localization behavior, its tests verify localized rendering, substitutions, error text and accessibility strings.
+- Do not mechanically test every key in every locale for every widget.
+- Test locale-specific behavior or layout differences when materially relevant.
+- Name localized widget groups per FLUTTER-038, using a flat `<Widget> translations` group when needed.
 
 ```text
 CI → ARB key and ICU placeholder parity for every supported locale.
@@ -83,7 +140,15 @@ ProfileWidget translations → verifies meaningful interpolated profile message.
 ErrorWidget translations → verifies localized error presentation.
 ```
 
-**FLUTTER-077 — Complete Redux behavior tests per handled action (MUST).** Test middleware through the public action-handling/dispatch contract, grouped by each handled action using FLUTTER-038 test names. Verify `next(action)` forwarding exactly once **before side effects** on accepted requests, no forwarding or effect for validly rejected requests, exact materially relevant use-case arguments, and the correct typed terminal Success/Fail action and payloads. Test reducer action groups against complete meaningful transitions—data, per-operation status, error and retained fields **together in each scenario**—including session invalidation, stale request protection and no-op identity when contractually relevant. Do not directly test private middleware methods or duplicate framework combineReducers logic. Tests cover relevant guard and failure branches, not gratuitous permutations.
+**FLUTTER-077 — Complete Redux behavior tests per handled action (MUST).**
+- Test middleware through the public action-handling/dispatch contract, grouped by handled action with FLUTTER-038 names.
+- For accepted requests, verify `next(action)` forwards exactly once before side effects.
+- For validly rejected requests, verify no forwarding or effect.
+- Verify materially relevant use-case arguments exactly, and the typed terminal Success/Fail action and payloads.
+- Test reducer action groups as complete meaningful transitions, with data, operation status, error and retained fields together in each scenario.
+- Include session invalidation, stale request protection and no-op identity when contractually relevant.
+- Do not directly test private middleware methods or framework combineReducers logic.
+- Cover relevant guard and failure branches, not gratuitous permutations.
 
 ```text
 SaveUserAction is processed correctly by UserMiddleware:
@@ -93,4 +158,8 @@ SaveUserSuccessAction reducer group:
   saved data + saveStatus + error + retained unrelated fields
 ```
 
-**FLUTTER-083 — Automatic baseline and risk-based verification (MUST).** Run formatting automatically and static analysis automatically through the shared, version-pinned commit-hook mechanism; CI independently checks formatting, analysis, unit/widget tests, localization parity and relevant generated contracts. Run affected integration tests for boundary changes and supported-platform verification for releases. See [shared hook contract](../../workflows/commit-hooks.md).
+**FLUTTER-083 — Automatic baseline and risk-based verification (MUST).**
+- Run formatting and static analysis automatically through the shared, version-pinned commit hooks.
+- CI independently checks formatting, analysis, unit/widget tests, localization parity and relevant generated contracts.
+- Run affected integration tests for boundary changes and supported-platform verification for releases.
+- See [shared hook contract](../../workflows/commit-hooks.md).

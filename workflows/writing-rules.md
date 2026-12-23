@@ -4,7 +4,9 @@ Applies to every rule file: shared standards under `principles/`, `architecture/
 
 **RULE-001 — A rule states what to do now (MUST).** Write it in the present tense as an instruction about code or process. A reader who has never seen the discussion behind it must be able to follow it.
 
-**RULE-002 — No history in rule files (MUST).** Decision numbers, decision-record references, approval notes, status, pending work, dates and earlier alternatives belong in `decisions/` or an issue tracker. Do not write "as previously approved", "preserve the existing ..." or anything else that depends on an earlier state of the rules or of one codebase.
+**RULE-002 — No history in rule files (MUST).**
+- Decision numbers, decision-record references, approval notes, status, pending work, dates and earlier alternatives belong in `decisions/` or an issue tracker.
+- Do not write "as previously approved", "preserve the existing ..." or anything else that depends on an earlier state of the rules or of one codebase.
 
 **RULE-003 — No source projects (MUST).** A shared rule does not name the project it came from or describe one project's situation. Naming a library, package or tool that the rule requires is allowed.
 

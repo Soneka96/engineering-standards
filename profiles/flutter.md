@@ -16,6 +16,9 @@ Examples are abbreviated: they may omit imports, documentation comments and unre
 - [Localization](flutter/localization.md)
 - [Testing](flutter/testing.md)
 
-**FLUTTER-090 — Modular documentation (MUST).** Maintain one authoritative rule per responsibility, with stable IDs and this central index. Load the relevant modules for a task; cross-reference related rules rather than duplicating them.
+**FLUTTER-090 — Modular documentation (MUST).**
+- Maintain one authoritative rule per responsibility, with stable IDs and this central index.
+- Load the relevant modules for a task.
+- Cross-reference related rules rather than duplicating them.
 
 **FLUTTER-091 — Incremental adoption (MUST).** Apply these conventions to new and materially changed code; track existing deviations and narrowly scoped approved exceptions. Do not require unrelated mass refactors.
