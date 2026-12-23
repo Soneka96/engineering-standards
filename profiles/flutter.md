@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–015 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–019 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -90,10 +90,32 @@ UserState _getUsersSuccessReducer(
 
 **FLUTTER-017 — Approved Flutter testing direction (MUST).** Consolidate FleetQR's source-mirrored, behavior-oriented, single-subject testing with **individually approved** useful details from another codebase (Decision 015C). Do not bulk adopt every external testing prescription. Until those testing subrules are reviewed, rely on the already-approved general rules in `testing/verification.md` and the established FleetQR testing baseline; present conflicts such as mandatory grouping, double primitive assertions, widget keys and mock style separately for approval.
 
+**FLUTTER-018 — Screens and widgets, without mandatory sections (MUST).** A `Screen` is a coherent top-level presentation destination or screen-sized content owner; a `Widget` is a focused part of a screen, whether it is small, substantial, reusable, or independently Redux-connected. Do not prescribe a separate `Section` class/category or `sections/` directory. When a screen needs substantial composition, use descriptive widgets and meaningful nested widget folders. A screen can use widgets directly and can itself own its `StoreConnector` and ViewModel when appropriate; independently Redux-connected child widgets still own their own ViewModels as previously approved.
+
+**FLUTTER-019 — Explicit Dart source suffixes (MUST).** Name authored Dart files by their architectural responsibility so they remain recognizable outside their containing folder: `user.entity.dart`, `user.model.dart`, `get_user.usecase.dart`, `user.state.dart`, `user.actions.dart`, `user.reducer.dart`, `user.middleware.dart`, `user.selectors.dart`, `profile.viewmodel.dart`, `settings.screen.dart`, `profile.widget.dart`, `user.repository.dart`, `user_remote.datasource.dart`. Preserve the central `constants.dart`/`enums.dart` and cohesive configuration conventions previously approved; generated `.g.dart`/framework files retain their generated names. Exact special-case suffixes for DTOs, abstract interfaces and tests are reviewed with their owning layer rather than guessed. No `.section.dart` requirement: Decision 016 explicitly rejected Sections as a separate presentation class type.
+
+**FLUTTER-020 — Group tests by method/behavior (MUST).** Put every Dart unit/widget test inside one meaningful `group()` describing its subject method, action or observable behavior, including a test file with only one test. Prefer flat groups rather than adding nested levels for ordinary suites. Name tests for the actual condition and outcome, not vague formulations such as "works". Keep source-to-test mirroring and the existing behavior-first verification contract; avoid testing the same framework mechanics repeatedly.
+
+```dart
+group('GetUsersUseCase.execute', () {
+  test('returns users when the repository succeeds', () {
+    // Arrange, act and verify the outcome.
+  });
+});
+```
+
+**FLUTTER-021 — Runtime type assertions only when meaningful (MUST).** In tests of statically typed Dart values, assert the observed outcome once; do not require a separate `isA<bool>()` or `isA<int>()` assertion simply because the expected value is primitive. Assert runtime types when they are part of the observable contract, such as untrusted `dynamic` JSON data, polymorphic results, serialization contracts or typed exception variants.
+
+```dart
+expect(viewModel.isEnabled, true); // No redundant isA<bool>().
+// But a dynamic JSON boundary can warrant:
+// expect(json['enabled'], isA<bool>());
+```
+
 ## Review still required before broad adoption
 
-FleetQR's full `ai/conventions/FLUTTER.md` also specifies screen/section/widget ownership, file suffixes, test structures and UI requirements; these require further comparison against the newly approved external Redux-handler rules. We must compare those against the existing detailed TEKT, Flutter Clean Architecture Starter and another codebase rules and bring **each useful, approved shared convention** into this profile or a focused Flutter subdocument.
+FleetQR, TEKT, Flutter Starter and another codebase contain additional presentation, source-layout, test and UI details to reconcile. Screens/widgets (without mandatory sections), common source suffixes, test grouping and meaningful type assertions are now settled; other rules must be reviewed before adoption.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigationService interface and individual testing subrules remain under review; the middleware routing and handler structure are approved.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as mocking, test keys and fixture policy) remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.
