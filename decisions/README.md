@@ -28,4 +28,6 @@ Accepted ADRs:
 
 - [0080–0089: Flutter final conventions, tooling and adoption](0080-0089-flutter-finalization.md)
 
+- [0090–0103: TypeScript frontend (partial approval)](0090-0103-typescript-frontend.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.

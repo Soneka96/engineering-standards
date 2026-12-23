@@ -16,7 +16,7 @@ These are in different stages of review; do not assume any is ready for automate
 
 - [Dart + Flutter application](flutter.md): **Redux/GetIt architecture and decisions 003–089 approved**; modular profile, pending final example audit and consumer pilot. Applies to mobile/web/desktop Flutter apps.
 - Dart backend: **to be specified** when a real backend target is reviewed.
-- [TypeScript web](typescript-web.md): currently mixes React and backend; must be split into **TypeScript + React frontend** and **TypeScript backend** architecture before broad adoption.
+- [TypeScript web profiles](typescript-web.md): shared language rules, React application and content-site profiles partially approved; backend provisional. Decisions 094, 095 and 103 pending.
 - [Java + NeoForge mod](java-neoforge.md): provisional.
 - [C# / native integration](dotnet-native.md): provisional; refine by host/runtime kind.
 
