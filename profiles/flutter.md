@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–011 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–015 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -61,10 +61,39 @@ void _onSave(Store<AppState> store, SaveAction action) {
 // _onSave(...) { _refreshItems(store, RefreshItemsAction()); }
 ```
 
+**FLUTTER-014 — Redux-backed navigation through a service (MUST).** A connected ViewModel dispatches a typed `NavigateToAction` (such as `NavigateToAction.go(routeName)`). A single `NavigationMiddleware` handles navigation actions and delegates routing to an injected `NavigatorService`. That service wraps `GoRouter` and owns router-specific invocation and context/key concerns; Views and ViewModels do not navigate directly. Navigation itself needs no domain use case or feature reducer. Central route registration and access policy stay separate from UI and middleware. This deliberately combines the existing FleetQR navigation actions with the NavigatorService abstraction already used in other Flutter projects. This middle-layer abstraction is a new approved shared standard.
+
+```dart
+// ViewModel callback:
+store.dispatch(NavigateToAction.go(AppRoutes.settings));
+
+// Shared navigation middleware, conceptually:
+_navigationService.go(action.name);
+```
+
+**FLUTTER-015 — typed middleware and reducer handlers (MUST).** Feature middleware action handlers use the named, private `Future<void> _operation(Store store, XxxAction action)` contract for asynchronous handling; take the relevant typed action and store, not an arbitrary list of raw business parameters or `BuildContext`. Handler names remove the `Action` suffix and lowercase the first letter. Synchronous handlers with no asynchronous work use `void` instead of pointless `async`. Each feature reducer uses a typed `FeatureState _operationReducer(FeatureState state, XxxAction action)` function registered through `TypedReducer`/`combineReducers`; follow another codebase's method-signature and naming convention for reducers rather than silently changing the existing action semantics. Every `TypedReducer` registration and its handler have **two `///` comment lines**, the first describing the handled action/condition, the second listing the state fields updated. Reducers remain pure and should generally return one `copyWith()`. Keep rule 007: a middleware operation invokes another middleware operation by dispatching its action, not calling the other handler directly. Framework-level navigation middleware's `call()` is a Redux interface method, not a feature-operation handler and does not have the same `Future<void>` signature.
+
+```dart
+Future<void> _getUsers(Store store, GetUsersAction action) async {
+  // Call the injected use case and dispatch terminal result/failure.
+}
+
+/// Handles a successful user request.
+/// Updates UserState.users.
+UserState _getUsersSuccessReducer(
+  UserState state,
+  GetUsersSuccessAction action,
+) => state.copyWith(users: action.users);
+```
+
+**FLUTTER-016 — Central constants and enums (MUST).** Manually authored ordinary application constants are declared in one central `core/constants/constants.dart` file, and enums in `core/constants/enums.dart`, rather than having feature-local duplicate files. Name and scope exceptions for genuinely cohesive structured configuration (e.g. route configuration and theme tokens) must remain with their owning configuration: don't flatten routes or theme definitions into unrelated constants. Generated code is not moved. This file-location convention applies to the canonical Flutter stack; other language stacks require their own explicit decisions.
+
+**FLUTTER-017 — Approved Flutter testing direction (MUST).** Consolidate FleetQR's source-mirrored, behavior-oriented, single-subject testing with **individually approved** useful details from another codebase (Decision 015C). Do not bulk adopt every external testing prescription. Until those testing subrules are reviewed, rely on the already-approved general rules in `testing/verification.md` and the established FleetQR testing baseline; present conflicts such as mandatory grouping, double primitive assertions, widget keys and mock style separately for approval.
+
 ## Review still required before broad adoption
 
-FleetQR's full `ai/conventions/FLUTTER.md` also specifies exact reducer handler naming, navigation middleware/GoRouter, screen/section/widget ownership, file suffixes, test structures and UI requirements. We must compare those against the existing detailed TEKT, Flutter Clean Architecture Starter and another codebase rules and bring **each useful, approved shared convention** into this profile or a focused Flutter subdocument.
+FleetQR's full `ai/conventions/FLUTTER.md` also specifies screen/section/widget ownership, file suffixes, test structures and UI requirements; these require further comparison against the newly approved external Redux-handler rules. We must compare those against the existing detailed TEKT, Flutter Clean Architecture Starter and another codebase rules and bring **each useful, approved shared convention** into this profile or a focused Flutter subdocument.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, handler naming, navigation and test conventions remain under review.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigationService interface and individual testing subrules remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.
