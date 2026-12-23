@@ -14,19 +14,20 @@
 
 **FLUTTER-008 — Shared feature ownership (MUST).** General reusable capabilities with their own feature-like behavior may be organized under `shared/features/`, separately from product features, e.g. `shared/features/search_filter/`. A shared capability is independent of product-specific business models and could be package-extracted without depending on the host product. Do not extract packages merely for the sake of an abstraction. `shared/` also holds appropriately reusable smaller widgets/services. Product-specific business behavior remains feature-owned even if reused.
 
-**FLUTTER-024 — Dependency injection by responsibility (MUST).** Register dependencies with GetIt at application/feature composition boundaries. Business logic, middleware, repositories, use cases and state collaborators receive dependencies explicitly (constructor injection); they do not call the service locator inside their operations. A widget may resolve an approved, stateless UI/lifecycle support service (for example a logger or formatting adapter) with `sl<T>()` at its owning use site. Widgets and ViewModels MUST NOT resolve repositories, use cases, HTTP clients or other data-access dependencies directly. Do not use a widget's GetIt exemption to bypass Redux side-effect ownership.
+**FLUTTER-024 — Dependency injection by responsibility (MUST).** Register dependencies with GetIt at application/feature composition boundaries. Business logic, one coordinating middleware per feature, typed operation handlers, repositories, use cases and state collaborators receive dependencies explicitly (constructor injection); they do not call the service locator inside their operations. A widget may resolve an approved, stateless UI/lifecycle support service (for example a logger or formatting adapter) with `sl<T>()` at its owning use site. Widgets and ViewModels MUST NOT resolve repositories, use cases, HTTP clients or other data-access dependencies directly. Do not use a widget's GetIt exemption to bypass Redux side-effect ownership.
 
 ```dart
 class UserMiddleware {
-  UserMiddleware(this.getUsersUseCase);
-  final GetUsersUseCase getUsersUseCase;
+  UserMiddleware(this.getUsers, this.saveUser);
+  final GetUsersHandler getUsers;
+  final SaveUserHandler saveUser;
 }
 
 // Allowed in a widget for a UI-owned helper only:
 final ILoggerService logger = sl<ILoggerService>();
 ```
 
-**FLUTTER-029 — One use case per data-backed business operation (MUST).** Each data-backed business operation has its own operation-specific domain use-case class, exposing `execute()`, even for initially thin CRUD; it depends on repository *interfaces*, not data implementations. Middleware invokes the use case, not the repository or datasource. Group related behavior through domain collaborators where there is genuinely shared logic, rather than a single giant `UserUseCase` with unrelated methods. Pure UI-only selections, navigation, reducers, formatters and other non-data-backed local operations do not require artificial use cases. This deliberately specializes the cross-stack `ARCH-011` simplification default for the approved Flutter architecture.
+**FLUTTER-029 — One use case per data-backed business operation (MUST).** Each data-backed business operation has its own operation-specific domain use-case class, exposing `execute()`, even for initially thin CRUD; it depends on repository *interfaces*, not data implementations. Middleware invokes the use case, not the repository or datasource. Group related behavior through domain collaborators where there is genuinely shared logic, rather than a single giant `UserUseCase` with unrelated methods. Pure UI-only selections, navigation, reducers, formatters and other non-data-backed local operations do not require artificial use cases. This follows the cross-stack mandatory business operation use-case contract in ARCH-011; Flutter adds its approved Params and data-layer contracts.
 
 ```text
 GetUserUseCase.execute(params) → IUserRepository.getUser(id)
@@ -57,7 +58,7 @@ features/user/data/repositories/user.repository.dart
     → class UserRepository implements IUserRepository
 ```
 
-**FLUTTER-068 — Root infrastructure and feature-owned DI containers (MUST).** Register cross-cutting infrastructure (e.g. `ILoggerService`, HTTP client and root routing dependencies) at the root application composition boundary. Each implemented business feature owns a feature-level injection-container module registering its datasource(s), data repository, domain use cases and feature middleware as needed. The root composition invokes those feature registrations in a controlled order. Avoid empty containers for UI-only future placeholders, avoid moving feature-specific registrations into root, and maintain approved constructor injection and meaningful graph tests. All features use the same application GetIt instance rather than independent competing registries.
+**FLUTTER-068 — Root infrastructure and feature-owned DI containers (MUST).** Register cross-cutting infrastructure (e.g. `ILoggerService`, HTTP client and root routing dependencies) at the root application composition boundary. Each implemented business feature owns a feature-level injection-container module registering its actual datasource(s), data repository, domain use cases, typed operation handlers and one coordinating feature middleware as needed. The root composition invokes those feature registrations in a controlled order. Avoid empty containers for UI-only future placeholders, avoid moving feature-specific registrations into root, and maintain approved constructor injection and meaningful graph tests. All features use the same application GetIt instance rather than independent competing registries.
 
 ```dart
 /// Registers application infrastructure and its implemented features.

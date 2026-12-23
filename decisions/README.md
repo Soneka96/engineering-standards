@@ -40,4 +40,6 @@ Accepted ADRs:
 
 - [0138–0147: C++ native process boundaries, ownership and IPC safety](0138-0147-cpp-native.md)
 
+- [0148–0157: Approved cross-stack audit corrections](0148-0157-cross-stack-corrections.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.

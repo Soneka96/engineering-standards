@@ -184,6 +184,24 @@ StoreConnector<AppState, ProfileViewModel>(
 )
 ```
 
-**FLUTTER-084 — Simple justified memoization (MUST).** Selectors remain pure. Memoize only when useful and straightforward, with correct input invalidation. If caching requires complex coordination, reconsider state representation or derivation instead.
+**FLUTTER-084 — Simple justified memoization (MUST; ADR 148).** Selectors remain observationally pure. Small, private memoizers for expensive derived values are allowed only with input-keyed, deterministic invalidation tied to immutable input identity/value. Do not memoize trivial reads or rely on global mutable application caches, TTL or ad hoc invalidation events. Keep one public static selectors class per feature. Prefer better normalization/derivation when memoization becomes complicated.
 
 **FLUTTER-085 — Collection representation by need (MUST).** Use typed immutable lists by default where suitable; normalize by stable identity when relationships, frequent lookups or updates justify it. Do not maintain redundant authoritative representations.
+
+**FLUTTER-092 — Coordinating feature middleware (MUST; ADR 149).** Register **one Redux middleware per feature** that owns action routing, accepted-action guards and FLUTTER-058 next(action) forwarding exactly once. It coordinates multiple **typed operation-handler collaborators**, each using its injected operation-specific domain use case. These collaborators are internal feature handlers, not more Redux middleware and not substitutes for domain use cases. Register them in the feature GetIt module and inject into the middleware at composition; never perform sl<T>() lookups inside dispatch, handlers, use cases or repositories. Preserve FLUTTER-015 typed handler action signatures and Redux operation status semantics.
+
+```dart
+class UserMiddleware {
+  UserMiddleware(this.getUsers, this.saveUser);
+  final GetUsersHandler getUsers;
+  final SaveUserHandler saveUser;
+  // call() forwards accepted actions once and delegates execution.
+}
+class GetUsersHandler {
+  GetUsersHandler(this.useCase);
+  final GetUsersUseCase useCase;
+  Future<void> execute(Store<AppState> store, GetUsersAction action) async {
+    // useCase.execute(...) and dispatch typed success/failure.
+  }
+}
+```

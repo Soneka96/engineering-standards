@@ -19,7 +19,7 @@ These are in different stages of review; do not assume any is ready for automate
 - [TypeScript web profiles](typescript-web.md): React/application and content-site architecture decisions approved through 105; [TypeScript backend](typescript-backend.md) decisions 106–117 approved, runtime pilot pending.
 - [Java + NeoForge mod](java-neoforge.md): decisions 128–137 approved, feature-first Clean Architecture; runtime pilot pending.
 - [C# / ASP.NET Core](dotnet-aspnetcore.md): decisions 118–127 approved; implementation pilot pending.
-- [C++ / native integration](cpp-native.md): decisions 138–147 approved; IPC implementation evaluation and runtime pilot pending.
+- [C++ / native integration](cpp-native.md): provisional, separate host/runtime profile.
 
 Language-wide style rules, where needed, will be separated from these application profiles during consolidation. Do not treat different profiles as contradictory merely because their application kinds differ.
 
