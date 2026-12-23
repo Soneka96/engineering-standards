@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–007 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–011 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -14,22 +14,34 @@
 
 **FLUTTER-005 — Feature boundaries (MUST).** For real data-backed business operations, use feature-owned presentation -> domain use case -> repository contract -> data repository -> datasource. The **domain entity** is the typed representation consumed by domain logic, Redux state and the presentation layer; it must not require JSON serialization. The **data model** extends its corresponding domain entity and owns `fromJson()`/`toJson()` and source-specific representations. Datasources return models; repositories map/return entities; use cases return entities. Inheritance here is an approved Flutter data contract, **not a blanket preference for inheritance across all types or languages**. A UI-only action does not need invented data layers or a use case.
 
+**FLUTTER-010 — Generated JSON serialization (MUST).** A new JSON-backed data model extending a domain entity uses `json_serializable` with `build_runner` and generated `fromJson()`/`toJson()` implementations. Do not write manual JSON mapping for a new model where this generated convention applies. Keep generated files alongside their owning model via Dart's `part` mechanism. Explicitly verify that fields inherited from the entity are included in round-trip serialization; the inheritance contract is not an excuse for silently missing inherited fields. Non-JSON data representations are not required to invent JSON methods.
+
+**FLUTTER-011 — Redux copyWith and nullable fields (MUST).** Each immutable feature state and `AppState` provides a field-independent `copyWith()`. Supplying one property must not implicitly change another. For non-nullable properties, use nullable parameters and `value ?? this.value`. For nullable properties that must support both retaining and clearing, use `Optional<T>?` from Dart's `optional` package: omitted/null wrapper means unchanged, `Optional.ofNullable(value)` provides or clears, and `.orElseNull` reads. Do not introduce `clearX` flags, sentinel objects, or homemade `Optional` variants. A copy returning equal state returns `this` (preserving reducer no-op identity); `copyWith` contains neither business logic nor side effects. Include state fields relevant to equality in `Equatable.props`.
+
 ```dart
-class UserEntity {
-  const UserEntity({required this.id});
-  final int id;
+UserState copyWith({Optional<UserEntity>? selectedUser}) {
+  final UserState next = UserState(
+    selectedUser: selectedUser == null
+        ? this.selectedUser
+        : selectedUser.orElseNull,
+    // Preserve every other field in the real state constructor.
+  );
+  return next == this ? this : next;
 }
+// copyWith() preserves selectedUser;
+// copyWith(selectedUser: Optional.ofNullable(null)) clears it.
+```
 
-// Data-layer file:
-class UserModel extends UserEntity {
-  const UserModel({required super.id});
+**FLUTTER-012 — One selector class per feature (MUST).** Place all feature selectors as typed static methods on one non-instantiable `abstract final class <Feature>Selectors` in `<feature>.selectors.dart`. They are pure and perform no I/O, DI, dispatch, or mutable caching. Do not introduce stray top-level selector functions. ViewModels consume these selectors rather than reading raw Redux structures directly.
 
-  factory UserModel.fromJson(Map<String, dynamic> json) =>
-      UserModel(id: json['id'] as int);
-
-  Map<String, dynamic> toJson() => {'id': id};
+```dart
+abstract final class UserSelectors {
+  static UserEntity? selectedUser(AppState state) =>
+      state.user.selectedUser;
 }
 ```
+
+**FLUTTER-013 — Shared method conventions with explicit layer contracts (MUST).** General Dart method naming, documentation and signature conventions live in one authoritative language-style home. Do not duplicate generic method rules across the domain, data, shared and presentation layers. Each layer documents only its real additional contract; for example, a domain use case's public entry method follows its approved `execute()` contract, whereas a domain-independent service may use a behavior-specific method such as `fetchUser()`. Exact naming/signature rules for future layers are reviewed individually before becoming mandatory; this decision does not invent a universal `execute()` requirement for every class.
 
 **FLUTTER-006 — Minimal state (MUST).** Store durable/cross-screen feature state and operation status centrally; keep transient focus, drafts, animation and similar widget-only state local. Do not mirror request lifecycle flags across widget and Redux state. State must be immutable, have explicit equality/copy semantics and avoid duplicate sources of truth.
 
@@ -51,8 +63,8 @@ void _onSave(Store<AppState> store, SaveAction action) {
 
 ## Review still required before broad adoption
 
-FleetQR's full `ai/conventions/FLUTTER.md` also specifies exact reducer handler naming, `copyWith` Optional usage, navigation middleware/GoRouter, screen/section/widget ownership, file suffixes, test structures and UI requirements. We must compare those against the existing detailed TEKT, Flutter Clean Architecture Starter and another codebase rules and bring **each useful, approved shared convention** into this profile or a focused Flutter subdocument.
+FleetQR's full `ai/conventions/FLUTTER.md` also specifies exact reducer handler naming, navigation middleware/GoRouter, screen/section/widget ownership, file suffixes, test structures and UI requirements. We must compare those against the existing detailed TEKT, Flutter Clean Architecture Starter and another codebase rules and bring **each useful, approved shared convention** into this profile or a focused Flutter subdocument.
 
-The choice to inherit domain entities in data models is approved, but the **serialization tooling** (generated vs manual), field naming and object equality details remain to be decided. Likewise, handler naming and action forwarding syntax remain under review.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, handler naming, navigation and test conventions remain under review.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.

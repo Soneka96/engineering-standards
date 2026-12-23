@@ -7,5 +7,6 @@ Accepted ADRs:
 - [0002: Shared architecture per stack and application kind](0002-shared-stack-specific-architecture.md)
 - [0003: Flutter Redux architecture based on FleetQR](0003-flutter-redux-fleetqr.md)
 - [0004–0007: Rule ownership, shared features, Flutter models and Redux collaboration](0004-0007-ownership-and-flutter-data.md)
+- [0008–0011: Flutter serialization, state copying, selectors and method contracts](0008-0011-flutter-serialization-state-and-methods.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
