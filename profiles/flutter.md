@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–023 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–027 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -148,6 +148,38 @@ lib/features/user/domain/get_user.usecase.dart
 test/features/user/domain/get_user.usecase_test.dart
 
 integration_test/user_login_flow_test.dart
+```
+
+**FLUTTER-026 — Only necessary datasources (MUST).** A feature's data repository accesses concrete external sources through its appropriate data-layer datasource contract(s). Create remote, local or other datasource implementations **only when the feature actually uses those sources**: a remote-only feature does not need an empty local datasource, and a local-only feature does not need a remote placeholder. The repository still owns source coordination, model-to-entity conversion and domain failure translation. Do not have middleware, ViewModels, widgets or domain use cases call a datasource directly.
+
+```text
+features/user/data/
+  datasources/user_remote.datasource.dart
+  repositories/user.repository.dart
+# Add user_local.datasource.dart only when persistent local data is required.
+```
+
+**FLUTTER-027 — Expected failures are explicit (MUST).** Use cases return `Either<Failure, T>` (asynchronously `Future<Either<Failure, T>>` where needed) for recoverable, expected domain/operation failures. Middleware folds success/failure into the approved typed Redux success/fail actions. Do not convert programming defects (e.g. invalid state invariants or implementation bugs) into a normal `Left` merely to make them disappear; allow unexpected exceptions to surface to an appropriate exception/logging boundary. Transport exceptions can be translated at the repository boundary into meaningful expected domain failures when genuinely recoverable. Failure types belong to domain/shared failure vocabulary; transport exception types do not leak into presentation.
+
+```dart
+Future<Either<Failure, UserEntity>> execute(GetUserParams params);
+// Expected: Left(UserNotFoundFailure()) or Right(user).
+// A programming bug is not disguised as UserNotFoundFailure.
+```
+
+**FLUTTER-028 — Explicit local types and final by default (MUST).** Declare local variables with an explicit Dart type. Use `final` for locals that are not reassigned; omit `final` only when reassignment is genuinely needed. Avoid `var` and inferred `final name = ...` for authored local declarations. This reconciles another codebase's preference for explicit types with reference immutability; it **does not adopt** its ban on local `final`. Standard Dart formatting and existing lint constraints still apply. This is a local-variable policy; it does not demand redundant type annotations on unrelated contexts where Dart syntax already defines a type.
+
+```dart
+final UserEntity user = result;
+final List<UserEntity> users = <UserEntity>[];
+int retries = 0; // Reassigned in a retry loop.
+```
+
+**FLUTTER-029 — One use case per data-backed business operation (MUST).** Each data-backed business operation has its own operation-specific domain use-case class, exposing `execute()`, even for initially thin CRUD; it depends on repository *interfaces*, not data implementations. Middleware invokes the use case, not the repository or datasource. Group related behavior through domain collaborators where there is genuinely shared logic, rather than a single giant `UserUseCase` with unrelated methods. Pure UI-only selections, navigation, reducers, formatters and other non-data-backed local operations do not require artificial use cases. This deliberately specializes the cross-stack `ARCH-011` simplification default for the approved Flutter architecture.
+
+```text
+GetUserUseCase.execute(params) → IUserRepository.getUser(id)
+UpdateUserUseCase.execute(params) → IUserRepository.updateUser(user)
 ```
 
 ## Review still required before broad adoption

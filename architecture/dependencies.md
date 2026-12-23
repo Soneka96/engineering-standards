@@ -2,7 +2,7 @@
 
 **ARCH-010 — Domain isolation (MUST where a domain exists).** Business rules must not depend on UI widgets, transport handlers, database SDKs or platform entry points. Keep external mechanisms behind a meaningful boundary when their behavior requires separation. Do not invent a domain layer for a simple adapter with no domain logic.
 
-**ARCH-011 — Application orchestration (SHOULD).** Use application/use-case services to coordinate meaningful multi-step workflows and enforce application rules. Thin handlers/controllers present inputs, authorization context and outputs; they must not duplicate business policy. Do not require a use-case class for every trivial function.
+**ARCH-011 — Application orchestration (SHOULD).** Use application/use-case services to coordinate meaningful multi-step workflows and enforce application rules. Thin handlers/controllers present inputs, authorization context and outputs; they must not duplicate business policy. Do not require a use-case class for every trivial function **unless the chosen stack profile explicitly requires operation-specific use cases for data-backed behavior (as the approved Flutter profile does)**.
 
 **ARCH-012 — Infrastructure ownership (MUST).** Persistence, HTTP clients, filesystems, game-engine callbacks, IPC, and event registries own their platform access. Translate between external formats and internal contracts at the responsible boundary **except where a specific approved stack architecture defines an inherited data model/typed domain entity contract** (see Flutter). In all cases, persistence/JSON operations remain the data layer's responsibility.
 
