@@ -1,6 +1,6 @@
 # Rule to decision map
 
-Decision numbers that each rule cited in its text. Records below `decisions/` hold the context; the rule files hold only the current requirement.
+Decision numbers that each rule cited in its text. Records in this folder hold the context; the rule files hold only the current requirement.
 
 | Rule | Decisions |
 |---|---|

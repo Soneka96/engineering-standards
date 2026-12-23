@@ -1,6 +1,6 @@
 # C++23 / native integration — explicit process boundaries and feature-owned behavior
 
-<!-- standards-requires: architecture/dependencies.md, workflows/commit-hooks.md -->
+<!-- standards-requires: profiles/base.md, architecture/dependencies.md, workflows/commit-hooks.md -->
 
 This is the general native host/adapter profile; adapt platform-specific mechanics only where the actual host requires them.
 

@@ -13,4 +13,4 @@
 - 088A: Standard lints first; improve enforced_lints only for actual valuable gaps, not mandatory adoption today.
 - 089A: Incremental adoption with explicit exceptions.
 
-Binding rules: [Flutter profile](../profiles/flutter.md). Shared hook requirements: [commit hooks](../workflows/commit-hooks.md). Hook implementation and consumer rollout remain separate verification work.
+Binding rules: [Flutter profile](../../profiles/flutter.md). Shared hook requirements: [commit hooks](../../workflows/commit-hooks.md). Hook implementation and consumer rollout remain separate verification work.

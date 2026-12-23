@@ -1,6 +1,6 @@
 # C# / ASP.NET Core clean architecture — canonical profile
 
-<!-- standards-requires: workflows/commit-hooks.md -->
+<!-- standards-requires: profiles/base.md, workflows/commit-hooks.md -->
 
 This is the general ASP.NET Core application profile; native/C++ hosting is a separate profile. Applies to an opted-in new or changed .NET application, with recorded project exceptions for code that predates adoption or for different host types.
 

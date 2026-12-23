@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Shared ADRs record decisions that are cross-project in scope. Use [the ADR template](../templates/adr.md). A project-specific decision belongs in that project's own documentation and may reference a shared ADR.
+Shared ADRs record decisions that are cross-project in scope. Use [the ADR template](../../templates/adr.md). A project-specific decision belongs in that project's own documentation and may reference a shared ADR.
 
 Accepted ADRs:
 - [0001: Version-pinned local standards](0001-version-pinned-local-standards.md)
@@ -46,6 +46,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 
 - [0158: Direct middleware, unsilenced checks and required layers](0158-middleware-checks-and-layers.md)
 - [0159: Documentation and changelog rules](0159-documentation-and-changelog-rules.md)
+- [0160: NeoForge use cases and a shared base](0160-neoforge-use-cases-and-shared-base.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)

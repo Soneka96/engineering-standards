@@ -6,7 +6,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Pilot workflow
 
-1. Select relevant shared files, always including `workflows/documentation.md`, and pin the source's full commit SHA in a local `.engineering-standards.json`.
+1. Select the profile for your code (it brings the shared base) and pin the source's full commit SHA in a local `.engineering-standards.json`.
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
@@ -62,6 +62,8 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 - Normative profile dependencies use explicit `<!-- standards-requires: path.md, ... -->` markers, resolved transitively from manifest roots. The resolver validates allowed paths, rejects dependency cycles, and hashes all resolved files. Ordinary informational Markdown links are not implicit dependencies.
 - Standard updates are controlled by an explicit adoption PR; do not overwrite staged work or files outside `ai/standards/`.
 
-## Modular Flutter and commit hooks
+## Profiles and commit hooks
 
-Select `profiles/flutter.md` once; its mandatory submodules resolve transitively. Select `workflows/commit-hooks.md` for its *documented contract*. Executable hook installation is not part of Markdown synchronization. Adopt incrementally; record existing deviations and approved exceptions. Markdown sync alone does not install hooks.
+- Select a root profile once, such as `profiles/flutter.md`. Everything it requires comes with it.
+- `workflows/commit-hooks.md` describes what hooks must do. Sync copies that description and does not install hooks.
+- Apply the rules to new work and record existing differences as approved exceptions.

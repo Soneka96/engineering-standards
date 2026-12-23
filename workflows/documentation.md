@@ -22,7 +22,8 @@ Applies to the documentation and changelogs of every project that follows these 
 | `ai/project/` | Rules that only this project has, and its exceptions |
 
 - Skip a file that would be empty. Do not give its content a different name.
-- Other documents go under `docs/`. `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` and a package's own `README.md` stay where their tools expect them.
+- Other documents go under `docs/`. `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `GOVERNANCE.md` and a package's own `README.md` stay where their tools expect them.
+- A repository whose product is documents, such as a standards repository, keeps them in their own folders.
 - When one topic needs several files, use a folder with that name, such as `docs/architecture/`, with a `README.md` index.
 
 ## Writing

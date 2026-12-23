@@ -1,6 +1,6 @@
 # Java 21 / NeoForge — feature-first Clean Architecture
 
-<!-- standards-requires: architecture/feature-ownership.md, architecture/dependencies.md, workflows/commit-hooks.md -->
+<!-- standards-requires: profiles/base.md, architecture/feature-ownership.md, architecture/dependencies.md, workflows/commit-hooks.md -->
 Apply to Java 21 / NeoForge mods where compatible with their actual Minecraft/NeoForge version. Project-specific registry names and persistence details remain owned by the mod.
 
 ## Structure and ownership
@@ -13,7 +13,6 @@ Apply to Java 21 / NeoForge mods where compatible with their actual Minecraft/Ne
 - Respect dependency direction into business contracts.
 - Avoid cyclic feature imports.
 - Do not add empty layer folders or wrappers for trivial native APIs.
-- Every business operation has its own use case (ARCH-011); calling a package, helper or NeoForge API with no business operation needs none.
 
 ```text
 src/main/java/com/example/mod/
@@ -41,6 +40,12 @@ src/main/java/com/example/mod/
 ```
 
 The example depicts ownership, not a mandatory folder/file count. Feature public APIs must not expose internal implementation details merely for convenience.
+
+**NEOFORGE-011 — When an operation gets its own class (MUST).** This narrows ARCH-011 for NeoForge mods.
+
+- A decision about one object's state lives on that object.
+- A multi-step operation, such as charge, run, verify and refund, gets its own use-case class with no Minecraft imports and a test.
+- Everything else stays in the class that talks to Minecraft.
 
 **NEOFORGE-002 — Native registration and lifecycle (MUST).**
 - Use NeoForge-native DeferredRegister, event buses and lifecycle callbacks for registration and initialization.

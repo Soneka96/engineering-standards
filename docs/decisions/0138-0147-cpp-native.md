@@ -21,4 +21,4 @@ DovahLink `adapter/ipc/ipc_message.hpp` holds owned `std::variant` message alter
 
 ADR 156 resolves the required policy: package-bound lockstep with explicit identical contract fingerprint before application data, rather than independently negotiated protocol versions. Existing DovahLink IPC has ownership/lifetime proof but **not** the required fingerprint. Implementation and mismatch tests remain outstanding.
 
-See [C++ profile](../profiles/cpp-native.md) and [cross-stack audit](../docs/audits/2026-12-23-cross-stack-review.md). No consumer refactoring or PR merge in this commit.
+See [C++ profile](../../profiles/cpp-native.md). No consumer refactoring or PR merge in this commit.

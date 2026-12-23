@@ -23,7 +23,7 @@
 - Elite Jet current `apps/api`: same pattern, `BusinessSettingsController` guarded with `@RequireAdmin()`; domain use case uses repositories and an atomic-operation abstraction.
 - Elite Jet older `refactor/web-api-foundation`: places health HTTP adapters in a `presentation/` directory, which the user's approved backend direction rejects.
 
-These examples establish architectural evidence, **not** a blanket guarantee of each project's current runtime behavior. See [TypeScript backend profile](../profiles/typescript-backend.md) for normative rules.
+These examples establish architectural evidence, **not** a blanket guarantee of each project's current runtime behavior. See [TypeScript backend profile](../../profiles/typescript-backend.md) for normative rules.
 
 ## Scope
 

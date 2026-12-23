@@ -4,7 +4,7 @@ Applies to opted-in Flutter applications on mobile, web and desktop, not Dart ba
 
 Examples are abbreviated: they may omit imports, documentation comments and unrelated members. The rules still require them.
 
-<!-- standards-requires: profiles/dart.md, profiles/flutter/architecture.md, profiles/flutter/redux.md, profiles/flutter/data.md, profiles/flutter/style.md, profiles/flutter/presentation.md, profiles/flutter/routing.md, profiles/flutter/localization.md, profiles/flutter/testing.md, architecture/feature-ownership.md, architecture/dependencies.md, testing/verification.md, workflows/commit-hooks.md -->
+<!-- standards-requires: profiles/base.md, profiles/dart.md, profiles/flutter/architecture.md, profiles/flutter/redux.md, profiles/flutter/data.md, profiles/flutter/style.md, profiles/flutter/presentation.md, profiles/flutter/routing.md, profiles/flutter/localization.md, profiles/flutter/testing.md, architecture/feature-ownership.md, architecture/dependencies.md, testing/verification.md, workflows/commit-hooks.md -->
 
 - [Dart conventions](dart.md)
 - [Architecture](flutter/architecture.md)

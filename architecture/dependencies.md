@@ -11,6 +11,7 @@
 - Domain use cases depend on repository interfaces.
 - Exempt: pure UI transitions, formatters, and calls to a package, helper or platform API that carry no business operation.
 - Follow stricter stack-specific Params and DTO contracts.
+- A stack profile may narrow when an operation needs its own use case, in a rule that says so.
 
 **ARCH-012 — Infrastructure ownership (MUST).**
 - Persistence, HTTP clients, filesystems, game-engine callbacks, IPC and event registries own their platform access.

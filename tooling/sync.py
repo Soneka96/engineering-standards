@@ -23,7 +23,7 @@ DESTINATION = Path("ai/standards")
 LOCK = Path("ai/standards.lock.json")
 ALLOWED_ROOTS = frozenset({
     "principles", "architecture", "profiles", "workflows",
-    "testing", "decisions", "templates",
+    "testing", "templates",
 })
 ALLOWED_FILES = frozenset({"GOVERNANCE.md"})
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}\Z")

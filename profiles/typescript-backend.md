@@ -4,7 +4,7 @@ Target runtimes include Node and Cloudflare Workers; do not make a Worker-specif
 
 ## Architecture and feature boundaries
 
-<!-- standards-requires: profiles/typescript.md -->
+<!-- standards-requires: profiles/base.md, profiles/typescript.md -->
 
 **TSBACK-001 — Layered request flow (MUST).**
 - Use this flow: HTTP Controller → feature application Service (always present) → operation-specific UseCase → domain repository interface → data repository → dedicated datasource (mandatory for each actual external source) → external persistence or service.

@@ -20,6 +20,8 @@
 
 ## Profiles
 
+Choose one profile for each kind of code. It brings the [shared base](base.md) with it.
+
 - [Dart + Flutter application](flutter.md): mobile, web and desktop Flutter apps.
 - [Shared Dart conventions](dart.md): all Dart code.
 - [TypeScript web profiles](typescript-web.md): React applications and content sites.

@@ -15,7 +15,7 @@
 | 136A | JUnit pure tests plus actual runtime/dedicated-server validation where relevant. |
 | 137A | Gradle checks with shared autoformat/analysis pre-commit hooks and independent CI. |
 
-The binding canonical profile is [Java / NeoForge](../profiles/java-neoforge.md). Existing Steadings is reference evidence only; new standards do not automatically refactor its source tree. No consumers modified or PRs merged. Java hook implementation is pending.
+The binding canonical profile is [Java / NeoForge](../../profiles/java-neoforge.md). Existing Steadings is reference evidence only; new standards do not automatically refactor its source tree. No consumers modified or PRs merged. Java hook implementation is pending.
 
 ## Sources
 

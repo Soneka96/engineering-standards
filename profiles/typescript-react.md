@@ -1,6 +1,6 @@
 # TypeScript + React application
 
-<!-- standards-requires: profiles/typescript.md -->
+<!-- standards-requires: profiles/base.md, profiles/typescript.md -->
 
 **REACT-001 — Redux Toolkit for application state (MUST).** Stateful React applications use Redux Toolkit for application-wide state. Distinguish application architecture from content-site architecture even when both use React.
 
