@@ -1,15 +1,19 @@
-# Git branches, commits and pull requests
+# Git branches, tasks, commits and pull requests
 
-**GIT-001 — Task isolation (MUST).** One cohesive task uses one branch and one PR; fix review findings on that same branch. Larger releases may have several independently useful PRs. Do not create a new branch for each mechanical substep.
+**GIT-001 — Cohesive task identity (MUST).** A task is one functional outcome or closely related feature, delivered in one or more complete vertical slices. Assign each task a four-digit sequential **project-local task ID** (`0001`, `0002`, `0003`, …), independent of GitHub issue numbers, release numbers or other trackers. Do not inflate one task to cover unrelated capabilities, and do not split one small capability into dozens of mechanical tasks.
 
-**GIT-002 — Naming (SHOULD).** When there is a tracked issue, use `<type>/<issue:04d>-<step:02d>-<short-kebab-description>`, e.g. `feature/0007-01-world-generation`. For tasks without an issue, use `<type>/<short-kebab-description>`. The issue number is stable; avoid binding a feature branch to a speculative release number.
+**GIT-002 — Branch and PR sequence (MUST).** Use `<type>/<task-id>-<pr-sequence>-<short-kebab-description>`, e.g. `feature/0001-01-configurable-landmarks`. The two-digit sequence starts at `01` for the first PR belonging to that task and advances for later **separate PRs**, such as `fix/0001-02-correct-landmark-placement`. A task number does not change when a fix or extension needs a new PR. A new task gets the next project-local ID. Choose the prefix (`feature`, `fix`, `refactor`, `chore`, `test`) by what that PR actually does.
 
-**GIT-003 — Honest commits (SHOULD).** Prefer few coherent commits, each describing an actual cohesive change. Do not manufacture noisy commits to simulate progress. Follow any approved consumer message syntax.
+**GIT-003 — Vertical PR boundaries (MUST).** Each PR should deliver a cohesive, independently reviewable and working vertical slice: its behavior, dependencies/wiring, tests and relevant documentation. Multiple PRs for one task are appropriate when they divide substantial implementation or follow-up work into meaningful outcomes; do not make a separate PR per file, layer, method or routine correction. While a PR is open, apply review corrections to its **existing branch**; do not increment its sequence for every fix commit. Use `-02`, `-03`, etc. for new PRs after an earlier PR is completed or for distinct approved slices.
 
-**GIT-004 — Permissions (MUST).** Owner approval governs pushes, PR creation, merging, release tags and deployment according to the consumer's local workflow. Do not infer publication authorization from permission to write code.
+**GIT-004 — Tracking (MUST).** Project task IDs are assigned and tracked in that project's task register or equivalent approved task documentation. A GitHub issue may describe a task, but its GitHub issue number never determines the task ID. Record the internal task ID and link its PRs, follow-up fixes and relevant issues in the task's documentation. Avoid silently reusing IDs or renumbering historical tasks. Existing repositories may retain assigned task IDs on adoption.
 
-**GIT-005 — Merge safety (MUST).** Review diff, CI, status, target branch and side effects before merge. Never force-push shared integration branches without explicit approval.
+**GIT-005 — Meaningful commits (SHOULD).** Prefer the fewest coherent commits that preserve useful review/history checkpoints. Do not create ten commits for tiny wording changes. In shared standards development, batch approved changes into one commit per decision round where practical, rather than one commit per line or file.
 
-**GIT-006 — Releases (MUST).** Version changes and tags belong to release preparation unless explicitly approved otherwise. Tag the exact tested release commit and verify published assets.
+**GIT-006 — Permissions (MUST).** Owner approval governs pushes, PR creation, merging, release tags and deployment according to the consumer's local workflow. Do not infer publication authorization from permission to write code.
+
+**GIT-007 — Merge safety (MUST).** Review diff, CI, status, target branch and side effects before merge. Never force-push shared integration branches without explicit approval.
+
+**GIT-008 — Releases (MUST).** Version changes and tags belong to release preparation unless explicitly approved otherwise. Tag the exact tested release commit and verify published assets.
 
 A consumer may formally override branch naming when it has a documented reason. The naming default must not trigger renaming an in-progress branch without checking its remote and PR state.
