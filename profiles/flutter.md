@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–043 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–047 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -314,6 +314,52 @@ class UserService {
   Future<UserEntity> fetch(int id) => repository.fetch(id);
   void _validateId(int id) { /* validation */ }
 }
+```
+
+**FLUTTER-046 — One authored production class per file, with narrow exceptions (MUST).** A Dart production source file has one primary class. Group the feature's typed Redux action classes in its established `<feature>.actions.dart` file; an interface and its directly related implementation may share their service or datasource file when genuinely cohesive and consistent with approved layer boundaries. Test-only Mocktail mocks/fakes live in their owning test source. Do not mix unrelated entities, models, use cases or repositories in a single large file to avoid normal source suffixes. Generated declarations retain their generated ownership.
+
+```text
+user.entity.dart           → UserEntity
+user.model.dart            → UserModel
+user.actions.dart          → GetUserAction, GetUserSuccessAction, GetUserFailAction
+```
+
+**FLUTTER-047 — Guard nullability; justify `!` and `late` (MUST).** Prefer constructor initialization, type promotion, explicit null checks and safe fallback handling over forced `!` unwrapping or `late` state. Use `!` only with a documented, provable local invariant (not convenience or wishful thinking); use `late` only when initialization cannot occur normally and the lifecycle guarantees initialization before reading. An otherwise avoidable uninitialized read is a correctness bug. Framework lifecycle cases such as `late final AnimationController` are permitted when properly initialized/disposed.
+
+```dart
+if (user == null) return;
+print(user.name);
+
+// May be justified with an explicit initState()/dispose() lifecycle:
+late final AnimationController controller;
+```
+
+**FLUTTER-048 — Document every public declaration (MUST).** Authored public Dart classes, enums, extensions, typedefs, public constructors, public fields, getters, setters, and methods must have `///` documentation describing their purpose or API contract. Follow another codebase's public-declaration documentation policy but **do not weaken the owner's approved requirement** simply because a member looks obvious. Brief factual docs are sufficient for simple members; include invariants, units, errors, side effects and parameter semantics when relevant. Avoid misleading boilerplate, duplicated narratives or documentation of generated code. The previously approved mandatory two-line Redux reducer comments remain in force even for private reducer handlers and registrations.
+
+```dart
+/// A user profile that can be displayed in the application.
+class UserEntity {
+  /// The stable identifier of the user.
+  final int id;
+
+  /// Creates a user profile with the specified [id].
+  const UserEntity(this.id);
+
+  /// Returns whether this user has a valid identifier.
+  bool get hasValidId => id > 0;
+}
+```
+
+**FLUTTER-049 — Named parameters for larger calls and booleans (MUST).** Use named parameters whenever an authored Dart function or constructor has **more than two input parameters**, keeping meaningful required arguments explicit via `required`. All boolean arguments must be **named**, even when a method has only one or two inputs; avoid positional flags such as `updateUser(42, true)`. Existing framework callback signatures and language-required override interfaces retain their prescribed parameter shapes. Do not misuse optional positional arguments or create a wrapper object solely to circumvent this naming rule; use the approved Params class contract for domain use cases.
+
+```dart
+void updateUser(
+  int id, {
+  required String name,
+  required bool notify,
+}) {}
+
+updateUser(42, name: 'Ana', notify: true);
 ```
 
 ## Review still required before broad adoption
