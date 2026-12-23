@@ -1,0 +1,38 @@
+# Adopting standards in an existing repository
+
+## Migration is not a blind overwrite
+
+Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and architecture docs. Compare each relevant rule with shared rules, classify it as equivalent, project-specific, contradictory or obsolete, and record decisions. Do not remove local rules during initial synchronization.
+
+## Pilot workflow
+
+1. Select relevant shared files and pin the source's full commit SHA in a local `.engineering-standards.json`.
+2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
+3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
+4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
+5. Record specific exceptions in `ai/project/exceptions.md` or local ADRs. Never delete conflicting rules silently.
+6. Run `python tooling/sync.py --repo PATH --check` and add it to CI before merging the adoption PR.
+
+## Running the synchronization tool
+
+From a clone of this repository:
+
+```bash
+python tooling/sync.py --repo ../Steadings --source .
+python tooling/sync.py --repo ../Steadings --check
+```
+
+From a consumer with a pinned manifest, use `--source /path/to/engineering-standards` or omit `--source` to fetch the exact commit via Git.
+
+The check option is offline and checks that every managed local copy matches the lockfile plus the selected module list. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
+
+## Version update
+
+Change the pinned ref, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
+
+## Supported limitations
+
+- Local project-specific rule overrides are documented and reviewed, not dynamically interpreted or merged into Markdown.
+- No automatic rewriting of `AGENTS.md`/`CLAUDE.md` and no automatic code refactoring.
+- The initial tool distributes selected file paths, not transitive Markdown links. Select linked files explicitly when agents must read them offline.
+- Standard updates are controlled by an explicit adoption PR; do not overwrite staged work or files outside `ai/standards/`.

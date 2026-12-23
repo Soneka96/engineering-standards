@@ -1,0 +1,43 @@
+# Rule authority and governance
+
+## Precedence and scope
+
+1. Safety, legal, privacy and system-specific security invariants cannot be relaxed by an ordinary override.
+2. The consumer's explicitly approved product and system contracts determine *what* the system must do.
+3. Shared standards determine default engineering *how*, within their declared scope.
+4. Applicable language/framework profiles specialize the shared defaults, but may not silently contradict shared invariants.
+5. A project may add local requirements and documented exceptions to **overridable** shared defaults. A local exception must identify rule ID, owner, reason and scope.
+
+If a conflict remains, do not guess a winner: document it and obtain maintainer approval. Existing code, passing tests or AI preference are not approval to change a rule.
+
+## Rule vocabulary
+
+- **MUST**: required within the standard's stated scope.
+- **SHOULD**: default; justified deviation may be approved without overriding a mandatory invariant.
+- **MAY**: available choice.
+- Stable IDs use `ENG-`, `ARCH-`, `GIT-`, `IMP-`, and `TEST-` prefixes.
+
+## Exceptions
+
+A consumer stores its exceptions at `ai/project/exceptions.md` or a linked local ADR. Each exception records:
+
+- Rule ID and exact changed behavior.
+- Why the default does not fit this project.
+- Affected code and environments.
+- Maintainer approval and date.
+- Revisit condition, if any.
+
+No blanket `ignore all` policy; exceptions must be specific.
+
+## Changes and releases
+
+- Propose changes with evidence from one or more real projects.
+- Deduplicate rules; put shared behavior in one home and refer to it elsewhere.
+- Review implications for every applicable profile.
+- Use a pull request with documentation, tooling tests and migration notes.
+- Publish immutable releases/tags only after review. Consumers pin exact commit SHAs; version tags are discovery labels, not floating dependencies.
+- Changing a rule does not retroactively change consumers. Consumer updates are explicit PRs.
+
+## Decision records
+
+Shared ADRs capture generally reusable decisions and alternatives. Local ADRs record product-specific choices. An experiment in one project does not become a universal policy until accepted centrally.
