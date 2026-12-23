@@ -21,4 +21,4 @@ Cover meaningful interactions, visibility, states, accessibility and custom comp
 
 ## Implementation
 
-Binding conventions live in `profiles/flutter.md`. This is a standards-only change; no consumer repositories were modified. Remaining fine-grained FleetQR or another codebase testing rules are not adopted without individual approval.
+Binding conventions live in `profiles/flutter.md`. This is a standards-only change; no consumer repositories were modified. Remaining fine-grained testing rules are not adopted without individual approval.

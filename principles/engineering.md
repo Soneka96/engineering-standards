@@ -4,7 +4,7 @@
 
 **ENG-002 — Canonical capability ownership (MUST).** An operation has one authoritative implementation per actual semantic contract. Reuse typed parameters to vary role, scope or presentation rather than cloning business logic; separate operations when security, lifecycle or behavior genuinely differs.
 
-**ENG-003 — Encapsulation and composition (SHOULD).** Prefer cohesive types with explicit dependencies, invariant-preserving operations and minimal mutable exposure. Favor composition over inheritance **for behavioral reuse**. Inheritance for a specifically approved data-model/domain-entity contract is valid and does not justify inheritance elsewhere. Interfaces exist for meaningful contracts, not only to mock a class.
+**ENG-003 — Encapsulation and composition (MUST).** Use cohesive types with explicit dependencies, invariant-preserving operations and minimal mutable exposure. Use composition rather than inheritance **for behavioral reuse**. Inheritance for a specifically approved data-model/domain-entity contract is valid and does not justify inheritance elsewhere. Interfaces exist for meaningful contracts, not only to mock a class.
 
 **ENG-004 — No silent architecture drift (MUST).** Approved architecture and rule documents determine intent. Nonconforming existing code is not precedent. A materially different pattern requires an explicit design decision before implementation.
 
@@ -16,6 +16,6 @@
 
 **ENG-008 — Compatibility policy (MUST).** The project documents supported versions and migration obligations. Pre-1.0 does not automatically authorize destruction of existing saved data. When an approved breaking change is permissible, remove superseded contracts instead of adding unneeded dual support.
 
-**ENG-009 — Explicit semantics (SHOULD).** Prefer precise types, actionable errors, deterministic behavior where required and clear operation/lifecycle ownership. Avoid generic Utils/Common dumping grounds.
+**ENG-009 — Explicit semantics (MUST).** Use precise types, actionable errors, deterministic behavior where required and clear operation/lifecycle ownership. Do not create generic Utils/Common dumping grounds.
 
 **ENG-010 — One rule per responsibility (MUST).** Keep common method, naming, formatting, documentation and general class conventions in the most relevant existing general or language-wide guide. A domain, data, presentation or framework guide adds rules **only when that responsibility actually differs**. Link to the shared rule rather than duplicating it or introducing a `methods.md` simply to isolate a few lines. Do not proliferate documents for every method or class kind.

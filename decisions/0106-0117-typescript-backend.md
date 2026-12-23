@@ -1,6 +1,6 @@
 # ADR-0106–0117 — TypeScript backend architecture
 
-**Status:** Accepted by owner on 2026-12-23. Custom selections resolved using inspected comparison of FleetQR and Elite Jet.
+**Status:** Accepted by owner on 2026-12-23. Custom selections resolved using inspected comparison of existing codebases.
 
 | Decision | Accepted contract |
 |---|---|
@@ -28,3 +28,8 @@ These examples establish architectural evidence, **not** a blanket guarantee of 
 ## Scope
 
 Standards-only update to existing PR #1. No consumers modified, hooks installed or PR merged.
+
+## Sources
+
+- [FleetQR API](https://github.com/Sonnyworks/FleetQR/tree/main/apps/api): Hono Forge feature modules, OOP controllers, application services, use cases, repository interfaces and Prisma-backed repositories.
+- [Elite Jet API](https://github.com/Sonnyworks/elite-jet/tree/main/apps/api): similar structure, with protected `@RequireAdmin()` endpoints and structured HTTP DTOs.

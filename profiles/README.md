@@ -15,6 +15,7 @@
 These are in different stages of review; do not assume any is ready for automated migration:
 
 - [Dart + Flutter application](flutter.md): **Redux/GetIt architecture and decisions 003–089 approved**; modular profile, pending final example audit and consumer pilot. Applies to mobile/web/desktop Flutter apps.
+- [Shared Dart conventions](dart.md): apply to all Dart code.
 - Dart backend: **to be specified** when a real backend target is reviewed.
 - [TypeScript web profiles](typescript-web.md): React/application and content-site architecture decisions approved through 105; [TypeScript backend](typescript-backend.md) decisions 106–117 approved, runtime pilot pending.
 - [Java + NeoForge mod](java-neoforge.md): decisions 128–137 approved, feature-first Clean Architecture; runtime pilot pending.

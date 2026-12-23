@@ -9,7 +9,7 @@ Default to the already approved domain Entity/data Model inheritance contract. I
 
 ## 041 — Enum absence only when valid (option B)
 
-Do not add `none` to every enum automatically, despite another codebase's local convention. Include `none`/`unknown` only if it represents valid domain/integration semantics. Enums remain centrally located under the previously approved rule.
+Do not add `none` to every enum automatically. Include `none`/`unknown` only if it represents valid domain/integration semantics. Enums remain centrally located under the previously approved rule.
 
 ## 042 — Standard import sorter (option B)
 

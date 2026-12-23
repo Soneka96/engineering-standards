@@ -54,7 +54,3 @@ The example depicts ownership, not a mandatory folder/file count. Feature public
 **NEOFORGE-009 (136A).** Use JUnit for meaningful pure domain, parser, codec and selection tests; verify game registration, world lifecycle, dedicated server compatibility, save/load and gameplay integration on an actual supported NeoForge runtime when relevant. Do not attempt to mock the whole engine; deterministic fixtures and targeted runtime smoke tests are preferred.
 
 **NEOFORGE-010 (137A).** Use Gradle-based build/test/analysis verification and shared version-pinned automatic pre-commit Java formatting and analysis. Select a supported formatter/Spotless and appropriate Java checks only once for the stack; CI independently verifies the same contracts. Hook installation is explicit and must safely preserve partial staging and unrelated edits; **never automatically create a Git commit**. Java support is an approved tooling requirement, not a claim that the hook runner already exists. See [shared hook contract](../workflows/commit-hooks.md).
-
-## Reference
-
-[Steadings](https://github.com/CubloomMods/Steadings) is a source of examples: its existing landmark, instance and resident packages and JUnit tests demonstrate cohesive feature behavior, but the canonical layout is the approved feature-first grouping above, not a requirement to reproduce the current Steadings tree without review.

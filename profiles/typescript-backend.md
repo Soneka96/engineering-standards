@@ -1,12 +1,12 @@
 # TypeScript backend — canonical feature-first OOP architecture
 
-**Status:** Decisions 106–117 approved, with investigated choices 106/107/108/113 grounded in FleetQR and Elite Jet. Target runtimes include Node and Cloudflare Workers; do not make a Worker-specific implementation mandatory in Node.
+**Status:** Decisions 106–117 approved. Target runtimes include Node and Cloudflare Workers; do not make a Worker-specific implementation mandatory in Node.
 
 ## Architecture and feature boundaries
 
 <!-- standards-requires: profiles/typescript.md -->
 
-**TSBACK-001 (106).** Follow the established current FleetQR / Elite Jet backend structure: HTTP Controller → feature application Service (only when it owns useful endpoint orchestration, caching or composition) → operation-specific UseCase → domain repository interface → data repository → dedicated datasource (mandatory for each actual external source) → external persistence or service. Keep use cases and business rules independent of Hono, Prisma and request contexts. Feature services must not simply become an excuse to duplicate use case logic; thin forwarding services may be consolidated where not required by the established application API. Compared with Flutter, the backend has neither UI ViewModels nor Redux state; it owns HTTP presentation at the controller boundary.
+**TSBACK-001 (106).** Use this backend structure: HTTP Controller → feature application Service (only when it owns useful endpoint orchestration, caching or composition) → operation-specific UseCase → domain repository interface → data repository → dedicated datasource (mandatory for each actual external source) → external persistence or service. Keep use cases and business rules independent of Hono, Prisma and request contexts. Feature services must not simply become an excuse to duplicate use case logic; thin forwarding services may be consolidated where not required by the established application API. Compared with Flutter, the backend has neither UI ViewModels nor Redux state; it owns HTTP presentation at the controller boundary.
 
 ```text
 features/organizations/
@@ -22,7 +22,7 @@ features/organizations/
   dtos/responses/organization.response.ts
 ```
 
-**TSBACK-002 (107).** Hono + Hono Forge is the default HTTP module/controller/DI stack for a TypeScript backend: feature-owned `@Module`, `@Controller`, typed `@Get`/`@Post` operations and guard/dependency annotations where supported. This choice is grounded in both current FleetQR and Elite Jet. Avoid introducing NestJS/Express just to duplicate these capabilities. Keep application/domain independent of this framework. Framework/runtime-specific differences require documented exceptions.
+**TSBACK-002 (107).** Hono + Hono Forge is the default HTTP module/controller/DI stack for a TypeScript backend: feature-owned `@Module`, `@Controller`, typed `@Get`/`@Post` operations and guard/dependency annotations where supported. Avoid introducing NestJS/Express just to duplicate these capabilities. Keep application/domain independent of this framework. Framework/runtime-specific differences require documented exceptions.
 
 **TSBACK-003 (108).** Feature-first structure with `controllers/`, `services/` where justified, `usecases/`, `entities/`, `interfaces/`, `repositories/`, `dtos/` and feature modules as needed. **Do not create a `presentation/` directory in backend projects merely to mirror Flutter.** Controllers are HTTP adapters. Root `api.module.ts` composes feature-owned modules; shared HTTP/security/persistence infrastructure stays outside product feature logic. Avoid unused directories.
 
@@ -58,10 +58,5 @@ features/organizations/
 **TSBACK-011 (116).** Set an explicit atomic transaction boundary when one business operation requires coordinated writes. Prefer database-native/ORM transaction support where available; in environments with limitations (e.g. Cloudflare D1), use a verified atomic alternative or split the workflow with a documented consistency guarantee. Do not wrap every single-statement operation in a ceremonial transaction.
 
 **TSBACK-012 (117).** Use Vitest for source-mirrored meaningful unit tests plus integration tests for HTTP contracts, real persistence behavior, authorization, transactions and Worker/runtime boundaries where relevant. Mock ownership boundaries rather than framework internals; verify status codes, safe error schemas, identity/role cases and Prisma mapping with representative test fixtures.
-
-## Sources and distinctions
-
-- [FleetQR API](https://github.com/Sonnyworks/FleetQR/tree/main/apps/api): Hono Forge feature modules, OOP controllers, application services, use cases, repository interfaces and Prisma-backed repositories.
-- [Elite Jet API](https://github.com/Sonnyworks/elite-jet/tree/main/apps/api): similar module/controller/use-case/service/DI structure, with protected `@RequireAdmin()` endpoints and structured HTTP DTOs. Previous `refactor/web-api-foundation` had a `presentation/` layer for the health feature, not the current default.
 
 The profile does not silently change approved Flutter architecture or the separately pending executable cross-language pre-commit hook implementation.

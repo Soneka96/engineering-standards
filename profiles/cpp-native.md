@@ -1,6 +1,6 @@
 # C++23 / native integration — explicit process boundaries and feature-owned behavior
 
-**Status:** Decisions 138–147 accepted on 2026-12-23. This is the general native host/adapter profile; adapt platform-specific mechanics only where the actual host requires them. Use [DovahLink](https://github.com/OrunelStudio/DovahLink) as engineering evidence, not an architecture to clone blindly.
+**Status:** Decisions 138–147 accepted on 2026-12-23. This is the general native host/adapter profile; adapt platform-specific mechanics only where the actual host requires them.
 
 ## Architecture and ownership
 
@@ -46,11 +46,3 @@ integration/
 ```
 
 These represent semantic ownership; create only actual useful layers. Pure platform mechanics remain adapters. If a standalone C# host is involved, apply its **host-specific** profile separately, not ASP.NET controller rules.
-
-## Verified DovahLink evidence
-
-- `ARCHITECTURE.md` declares a separate C++ Skyrim adapter and out-of-process C# host.
-- `adapter/ipc/ipc_message.hpp` uses an owned-value `std::variant`; it explicitly prohibits borrowed Skyrim/CommonLib pointers in IPC messages.
-- `adapter/ipc/ipc_frame_codec.hpp` defines bounded framed encoding/decoding, `std::expected` for decode errors, and a private installation-bound peer-proof contract; the private host↔adapter codec does not use a negotiated version field. **Do not incorrectly claim that the current private IPC is already version-negotiated.** ADR 156 requires an explicit deterministic contract fingerprint, covering message kinds, field widths and encoding/layout semantics (or equivalent canonical schema hash). Paired binaries must validate equality and reject mismatches **before application messages**; independent version negotiation is not required for package-bound deployment. Existing peer-ownership proof does **not** implement the fingerprint and must not be reported as compliant.
-- `adapter/ipc/ipc_capture_result_message.hpp` uses copied payload bytes and typed identifiers, rather than raw internal object layout.
-- `adapter-host-ipc/README.md` distinguishes the private IPC channel from the public host/client protocol.

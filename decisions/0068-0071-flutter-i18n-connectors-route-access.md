@@ -9,7 +9,7 @@ All supported locales must contain matching translation keys and compatible ICU 
 
 ## 069 — Semantic camelCase translation keys (option B)
 
-Use clear semantic `lowerCamelCase` ARB names such as `forgotPasswordTitle` and `invalidEmailError`. Do not mandate another codebase's prefixes or numerical suffix conventions; choose stable meaning/context names and preserve correct `@key` metadata and placeholders.
+Use clear semantic `lowerCamelCase` ARB names such as `forgotPasswordTitle` and `invalidEmailError`. Do not mandate category prefixes or numerical suffix conventions; choose stable meaning/context names and preserve correct `@key` metadata and placeholders.
 
 ## 070 — StoreConnector distinct when ViewModel equality is complete (option A)
 

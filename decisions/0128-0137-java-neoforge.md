@@ -16,3 +16,7 @@
 | 137A | Gradle checks with shared autoformat/analysis pre-commit hooks and independent CI. |
 
 The binding canonical profile is [Java / NeoForge](../profiles/java-neoforge.md). Existing Steadings is reference evidence only; new standards do not automatically refactor its source tree. No consumers modified or PRs merged. Java hook implementation is pending.
+
+## Sources
+
+- [Steadings](https://github.com/CubloomMods/Steadings): examples of cohesive feature packages and JUnit tests.

@@ -11,10 +11,10 @@
 | 122A | Declarative attributes/policies plus resource authorization. |
 | 123A | One API service per implemented feature. |
 | 124B | Underscore camelCase private fields (`_repository`). |
-| 125A | chronological class sections, with **new members appended to the end of their own section**. |
+| 125A | Chronological class sections, with **new members appended to the end of their own section**. |
 | 126A | xUnit + Moq and meaningful source-mirrored behavioral tests. |
 | 127 custom | Automatic pre-commit formatting plus static analysis/build verification, with independent CI. **No automatic git commits**. |
 
 See the [canonical ASP.NET Core profile](../profiles/dotnet-aspnetcore.md) and [shared hook requirements](../workflows/commit-hooks.md).
 
-Existing codebases are a source of examples, not a requirement to copy project-specific names, security endpoints or historical implementation details. Implementation of executable cross-language pre-commit hooks, real runtime checks and consumer adoption remain separate work. PR #1 stays unmerged.
+Existing codebases are sources of examples, not a requirement to copy project-specific names, security endpoints or historical implementation details. Implementation of executable cross-language pre-commit hooks, real runtime checks and consumer adoption remain separate work. PR #1 stays unmerged.

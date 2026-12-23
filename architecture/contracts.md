@@ -8,4 +8,4 @@
 
 **ARCH-033 — Persistence boundaries (MUST).** Persist what must survive restart, at the correct lifecycle point; keep transactions and concurrent updates explicit. Never infer safe schema/data migration solely from pre-release status.
 
-**ARCH-034 — Public extension APIs (SHOULD).** Expose the smallest stable contract needed by actual callers. Avoid general-purpose plugin registries, dynamic configuration engines or compatibility adapters without demonstrated use.
+**ARCH-034 — Public extension APIs (MUST).** Expose the smallest stable contract needed by actual callers. Do not add general-purpose plugin registries, dynamic configuration engines or compatibility adapters without demonstrated use.

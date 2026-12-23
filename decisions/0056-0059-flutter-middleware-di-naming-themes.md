@@ -13,7 +13,7 @@ Test meaningful GetIt feature/application composition paths where missing regist
 
 ## 058 — Allow getX() everywhere (option B)
 
-Do not ban `getX()` method names. They can be used for getters, synchronous APIs and async retrieval methods when clear. Unlike the local another codebase convention, do not force `fetch`/`load` names or prohibit `get` method prefixes. Continue to require meaningful, consistent API names and explicit Dart return types.
+Do not ban `getX()` method names. They can be used for getters, synchronous APIs and async retrieval methods when clear. Do not force `fetch`/`load` names or prohibit `get` method prefixes. Continue to require meaningful, consistent API names and explicit Dart return types.
 
 ## 059 — Theme first, local styles when justified (option B)
 

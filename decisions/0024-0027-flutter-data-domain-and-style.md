@@ -13,7 +13,7 @@ Use `Either<Failure, T>` in domain use-case outcomes for expected, recoverable f
 
 ## 026 — Explicit local types with final where possible (option B)
 
-Author local variables with explicit types and `final` by default, using reassignable typed declarations only when actual reassignment is needed. This is intentionally different from another codebase's documented ban on local `final` and from inference-first Dart style.
+Author local variables with explicit types and `final` by default, using reassignable typed declarations only when actual reassignment is needed. This is intentionally different from banning local `final` and from inference-first Dart style.
 
 ## 027 — One use case per data-backed business operation (option A)
 

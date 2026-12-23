@@ -2,7 +2,7 @@
 
 [Profile index](../flutter.md)
 
-**FLUTTER-014 — Redux-backed navigation through a service (MUST).** A connected ViewModel dispatches a typed `NavigateToAction` (such as `NavigateToAction.go(routeName)`). A single `NavigationMiddleware` handles navigation actions and delegates routing to an injected `NavigatorService`. That service wraps `GoRouter` and owns router-specific invocation and context/key concerns; Views and ViewModels do not navigate directly. Navigation itself needs no domain use case or feature reducer. Central route registration and access policy stay separate from UI and middleware. This deliberately combines the existing FleetQR navigation actions with the NavigatorService abstraction already used in other Flutter projects. This middle-layer abstraction is a new approved shared standard.
+**FLUTTER-014 — Redux-backed navigation through a service (MUST).** A connected ViewModel dispatches a typed `NavigateToAction` (such as `NavigateToAction.go(routeName)`). A single `NavigationMiddleware` handles navigation actions and delegates routing to an injected `NavigatorService`. That service wraps `GoRouter` and owns router-specific invocation and context/key concerns; Views and ViewModels do not navigate directly. Navigation itself needs no domain use case or feature reducer. Central route registration and access policy stay separate from UI and middleware.
 
 ```dart
 // ViewModel callback:

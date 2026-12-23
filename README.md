@@ -43,7 +43,7 @@ The sync tool does not silently edit existing agent entry points, application ar
 
 ## Origins and confidentiality
 
-The initial baseline was synthesized from engineering practices observed in projects including FleetQR, Elite Jet, Steadings, DovahLink, TEKT, Flutter Clean Architecture Starter and Soneka Libraries. It is not a verbatim copy of proprietary project rules. It intentionally excludes customer data, business details, secrets, and project-specific infrastructure.
+The initial baseline was synthesized from engineering practices observed in real projects. It is not a verbatim copy of proprietary project rules. It intentionally excludes customer data, business details, secrets, and project-specific infrastructure.
 
 ## Licensing
 

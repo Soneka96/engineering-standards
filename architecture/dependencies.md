@@ -6,7 +6,7 @@
 
 **ARCH-012 — Infrastructure ownership (MUST).** Persistence, HTTP clients, filesystems, game-engine callbacks, IPC, and event registries own their platform access. Translate between external formats and internal contracts at the responsible boundary **except where a specific approved stack architecture defines an inherited data model/typed domain entity contract** (see Flutter). In all cases, persistence/JSON operations remain the data layer's responsibility.
 
-**ARCH-013 — Explicit dependency construction (SHOULD).** Dependencies are composed at stable entry points and explicitly passed to domain/application collaborators. Service location inside business operations or hidden mutable globals need justification. Native framework registries and pure stateless functions are valid exceptions.
+**ARCH-013 — Explicit dependency construction (MUST).** Dependencies are composed at stable entry points and explicitly passed to domain/application collaborators. Service location inside business operations or hidden mutable globals are prohibited. Native framework registries and pure stateless functions are outside this rule.
 
 **ARCH-014 — Boundary-aware design (MUST).** Identify concurrency, process, network, authorization and persistence boundaries explicitly. Do not cross a boundary with assumptions about lifetime, identity, retry or atomicity.
 

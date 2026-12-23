@@ -10,7 +10,7 @@
 
 **GIT-005 — Tracking (MUST).** Project task IDs are assigned and tracked in that project's task register or equivalent approved task documentation. A GitHub issue may describe a task, but its GitHub issue number never determines the task ID. Record the internal task ID and link its PRs, follow-up fixes and relevant issues in the task's documentation. Avoid silently reusing IDs or renumbering historical tasks. Existing repositories may retain assigned task IDs on adoption.
 
-**GIT-006 — Meaningful commits (SHOULD).** Prefer the fewest coherent commits that preserve useful review/history checkpoints. Do not create ten commits for tiny wording changes. In shared standards development, batch approved changes into one commit per decision round where practical, rather than one commit per line or file.
+**GIT-006 — Meaningful commits (MUST).** Use the fewest coherent commits that preserve useful review/history checkpoints. Do not create ten commits for tiny wording changes. In shared standards development, batch approved changes into one commit per decision round, rather than one commit per line or file.
 
 **GIT-007 — Permissions (MUST).** Owner approval governs pushes, PR creation, merging, release tags and deployment according to the consumer's local workflow. Do not infer publication authorization from permission to write code.
 

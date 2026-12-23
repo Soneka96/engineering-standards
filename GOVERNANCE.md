@@ -6,15 +6,14 @@
 2. The consumer's explicitly approved product and system contracts determine *what* the system must do.
 3. Shared standards determine default engineering *how*, within their declared scope.
 4. Applicable language/framework profiles specialize the shared defaults, but may not silently contradict shared invariants.
-5. A project may add local requirements and documented exceptions to **overridable** shared defaults. A local exception must identify rule ID, owner, reason and scope.
+5. A project may add local requirements and documented exceptions to **overridable** shared rules. A local exception must identify rule ID, owner, reason and scope.
 
 If a conflict remains, do not guess a winner: document it and obtain maintainer approval. Existing code, passing tests or AI preference are not approval to change a rule.
 
 ## Rule vocabulary
 
 - **MUST**: required within the standard's stated scope.
-- **SHOULD**: default; justified deviation may be approved without overriding a mandatory invariant.
-- **MAY**: available choice.
+- Every shared rule is **MUST**. A project deviates only through a written, approved exception (see Exceptions).
 - Stable IDs use `ENG-`, `ARCH-`, `GIT-`, `IMP-`, and `TEST-` prefixes.
 
 ## Exceptions

@@ -13,7 +13,7 @@ All authored interactive widgets receive stable, meaningful keys, including butt
 
 ## 022 — Constructor injection for logic, limited GetIt in widgets (option B)
 
-Constructor-inject use cases, repositories, middleware and other business collaborators. Restrict in-widget GetIt lookup to explicitly appropriate, stateless, UI-owned/lifecycle support helpers, as seen in the external Flutter architecture. Widgets and ViewModels do not retrieve data-layer objects or use cases from GetIt; route business effects through Redux.
+Constructor-inject use cases, repositories, middleware and other business collaborators. Restrict in-widget GetIt lookup to explicitly appropriate, stateless, UI-owned/lifecycle support helpers. Widgets and ViewModels do not retrieve data-layer objects or use cases from GetIt; route business effects through Redux.
 
 ## 023 — Mirrored unit tests and separate integration suites (option B)
 

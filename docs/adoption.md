@@ -18,8 +18,8 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 From a clone of this repository:
 
 ```bash
-python tooling/sync.py --repo ../Steadings --source .
-python tooling/sync.py --repo ../Steadings --check
+python tooling/sync.py --repo ../my-project --source .
+python tooling/sync.py --repo ../my-project --check
 ```
 
 From a consumer with a pinned manifest, use `--source /path/to/engineering-standards` or omit `--source` to fetch the exact commit via Git.

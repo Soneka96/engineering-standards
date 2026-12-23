@@ -2,7 +2,7 @@
 
 [Profile index](../flutter.md)
 
-**FLUTTER-017 — Approved Flutter testing direction (MUST).** Consolidate FleetQR's source-mirrored, behavior-oriented, single-subject testing with **individually approved** useful details from another codebase (Decision 015C). Do not bulk adopt every external testing prescription. Until those testing subrules are reviewed, rely on the already-approved general rules in `testing/verification.md` and the established FleetQR testing baseline; present conflicts such as mandatory grouping, double primitive assertions, widget keys and mock style separately for approval.
+**FLUTTER-017 — Approved Flutter testing direction (MUST).** Tests are source-mirrored, behavior-oriented and single-subject, and follow the general rules in `testing/verification.md`.
 
 **FLUTTER-020 — Group tests by method/behavior (MUST).** Put every Dart unit/widget test inside one meaningful `group()` describing its subject method, action or observable behavior, including a test file with only one test. Prefer flat groups rather than adding nested levels for ordinary suites. Name tests for the actual condition and outcome, not vague formulations such as "works". Keep source-to-test mirroring and the existing behavior-first verification contract; avoid testing the same framework mechanics repeatedly.
 
@@ -38,7 +38,7 @@ test/features/user/domain/get_user.usecase_test.dart
 integration_test/user_login_flow_test.dart
 ```
 
-**FLUTTER-038 — FleetQR exact test naming (MUST).** Apply FleetQR's subject-specific naming scheme for authored Flutter unit and widget tests, not loose free-form labels. Behavioral method groups use `Method <method>() behaves correctly`; test cases include the named method, action and observable result. ViewModel groups use `Class <Name> behaves correctly` and action/reducer groups name their action. Widget groups use the category names `<Widget> composition`, `<Widget> interactions`, `<Widget> accessibility`. Preserve the exact use of `with the correct parameters` when testing relevant argument/payload equality, and keep group/test names independently informative rather than vague claims like "works as expected". Do not introduce nested groups, consistent with the previously approved test-grouping policy.
+**FLUTTER-038 — Exact test naming (MUST).** Apply this subject-specific naming scheme for authored Flutter unit and widget tests, not loose free-form labels. Behavioral method groups use `Method <method>() behaves correctly`; test cases include the named method, action and observable result. ViewModel groups use `Class <Name> behaves correctly` and action/reducer groups name their action. Widget groups use the category names `<Widget> composition`, `<Widget> interactions`, `<Widget> accessibility`. Preserve the exact use of `with the correct parameters` when testing relevant argument/payload equality, and keep group/test names independently informative rather than vague claims like "works as expected". Do not introduce nested groups, consistent with the previously approved test-grouping policy.
 
 ```dart
 group('Method getUser() behaves correctly', () {
@@ -75,7 +75,7 @@ test/files/chat/chat_history.json
 test/files/files_reader.dart
 ```
 
-**FLUTTER-076 — ARB parity plus meaningful UI translation tests (MUST).** Keep the mandatory all-locale ARB key/ICU-placeholder parity gate and generated localization checks. Widget tests verify observable localized rendering, substitutions, error text and accessibility strings **when the owning widget has meaningful localization behavior**; do not mechanically test every translated key in every locale for every widget solely because ARB exists. Test distinct locale-specific behavior or layout differences when they are materially relevant. Align localized widget group names with the approved FleetQR test naming scheme, using a flat `<Widget> translations` group when needed.
+**FLUTTER-076 — ARB parity plus meaningful UI translation tests (MUST).** Keep the mandatory all-locale ARB key/ICU-placeholder parity gate and generated localization checks. Widget tests verify observable localized rendering, substitutions, error text and accessibility strings **when the owning widget has meaningful localization behavior**; do not mechanically test every translated key in every locale for every widget solely because ARB exists. Test distinct locale-specific behavior or layout differences when they are materially relevant. Align localized widget group names with the approved test naming scheme, using a flat `<Widget> translations` group when needed.
 
 ```text
 CI → ARB key and ICU placeholder parity for every supported locale.
@@ -83,7 +83,7 @@ ProfileWidget translations → verifies meaningful interpolated profile message.
 ErrorWidget translations → verifies localized error presentation.
 ```
 
-**FLUTTER-077 — Complete Redux behavior tests per handled action (MUST).** Test middleware through the public action-handling/dispatch contract, grouped by each handled action using the approved FleetQR names. Verify `next(action)` forwarding exactly once **before side effects** on accepted requests, no forwarding or effect for validly rejected requests, exact materially relevant use-case arguments, and the correct typed terminal Success/Fail action and payloads. Test reducer action groups against complete meaningful transitions—data, per-operation status, error and retained fields **together in each scenario**—including session invalidation, stale request protection and no-op identity when contractually relevant. Do not directly test private middleware handlers or duplicate framework combineReducers logic. Tests cover relevant guard and failure branches, not gratuitous permutations.
+**FLUTTER-077 — Complete Redux behavior tests per handled action (MUST).** Test middleware through the public action-handling/dispatch contract, grouped by each handled action using the approved test names. Verify `next(action)` forwarding exactly once **before side effects** on accepted requests, no forwarding or effect for validly rejected requests, exact materially relevant use-case arguments, and the correct typed terminal Success/Fail action and payloads. Test reducer action groups against complete meaningful transitions—data, per-operation status, error and retained fields **together in each scenario**—including session invalidation, stale request protection and no-op identity when contractually relevant. Do not directly test private middleware handlers or duplicate framework combineReducers logic. Tests cover relevant guard and failure branches, not gratuitous permutations.
 
 ```text
 SaveUserAction middleware group:

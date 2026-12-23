@@ -27,7 +27,7 @@ public interface IUseCase<TRequest, TResponse>
 
 **DOTNET-007 (124B).** Private fields use the conventional underscore + camelCase prefix, e.g. `_repository`, `_logger`. Public type/property naming uses ordinary .NET PascalCase and async methods end in `Async`. Existing project-specific legacy naming can be recorded as an adoption exception.
 
-**DOTNET-008 (125A + clarification).** Keep the style class member **sections** in this order: private fields → constructors → public properties → public methods → private methods. **New members are appended at the end of their appropriate section** (chronological within section); do not alphabetically resort or inject next to semantically related existing members. When editing a class, do not gratuitously reorder pre-existing methods. Respect framework-required declarations and clearly documented specialized class layouts (e.g. cache services).
+**DOTNET-008 (125A + clarification).** Keep class member **sections** in this order: private fields → constructors → public properties → public methods → private methods. **New members are appended at the end of their appropriate section** (chronological within section); do not alphabetically resort or inject next to semantically related existing members. When editing a class, do not gratuitously reorder pre-existing methods. Respect framework-required declarations and clearly documented specialized class layouts (e.g. cache services).
 
 ```csharp
 public sealed class UserService
@@ -46,6 +46,6 @@ public sealed class UserService
 
 **DOTNET-010 (127 custom).** Require **automatic pre-commit formatting and static analysis** using the shared, pinned commit-hook tooling, just as for Flutter and TypeScript. Use `dotnet format` (or its supported IDE-independent equivalent) on appropriate staged C# files, then run analyzers/build checks before accepting the developer's commit. CI independently verifies formatting, analyzers, build and meaningful tests. A hook **must not create commits automatically** or silently stage unrelated files. Preserve partial staging or fail safely with instructions; use cross-platform tooling rather than assuming Unix-only scripts. See [shared hook contract](../workflows/commit-hooks.md).
 
-## Evidence and boundaries
+## Boundaries
 
 None of these C# rules automatically applies to Java/NeoForge or native C++.

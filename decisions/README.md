@@ -32,7 +32,7 @@ Accepted ADRs:
 
 - [0104–0105: TypeScript frontend resolution and middleware boundary](0104-0105-typescript-frontend-resolution.md)
 
-- [0106–0117: TypeScript backend — reconciled against FleetQR and Elite Jet](0106-0117-typescript-backend.md)
+- [0106–0117: TypeScript backend — reconciled against existing codebases](0106-0117-typescript-backend.md)
 
 - [0118–0127: C# ASP.NET Core conventions and automatic verification](0118-0127-dotnet-aspnetcore.md)
 
