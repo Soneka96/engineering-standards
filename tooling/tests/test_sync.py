@@ -97,6 +97,95 @@ class SyncTests(unittest.TestCase):
                           "architecture/dependencies.md").exists())
         self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 0)
 
+    def commit_source(self):
+        subprocess.run(["git", "-C", str(self.source), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(self.source),
+                        "-c", "user.name=Test", "-c", "user.email=test@example.com",
+                        "commit", "-qm", "dependencies"], check=True)
+        self.ref = subprocess.check_output(
+            ["git", "-C", str(self.source), "rev-parse", "HEAD"], text=True
+        ).strip()
+        self.manifest["ref"] = self.ref
+        self.write_manifest()
+
+    def test_resolves_transitive_profile_dependencies(self):
+        (self.source / "profiles/flutter").mkdir(parents=True)
+        (self.source / "profiles/flutter.md").write_text(
+            "<!-- standards-requires: profiles/flutter/redux.md -->\nMain\n")
+        (self.source / "profiles/flutter/redux.md").write_text(
+            "<!-- standards-requires: architecture/dependencies.md -->\nRedux\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/flutter.md"]
+        self.write_manifest()
+        self.assertEqual(sync.main(["--repo", str(self.consumer),
+                                    "--source", str(self.source)]), 0)
+        lock = json.loads((self.consumer / sync.LOCK).read_text())
+        self.assertEqual(lock["schema"], 2)
+        self.assertEqual(lock["modules"], ["profiles/flutter.md"])
+        self.assertEqual(lock["resolved_modules"], [
+            "architecture/dependencies.md", "profiles/flutter.md",
+            "profiles/flutter/redux.md"])
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 0)
+
+    def test_rejects_dependency_cycle(self):
+        (self.source / "profiles").mkdir()
+        (self.source / "profiles/a.md").write_text(
+            "<!-- standards-requires: profiles/b.md -->\n")
+        (self.source / "profiles/b.md").write_text(
+            "<!-- standards-requires: profiles/a.md -->\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/a.md"]
+        self.write_manifest()
+        self.assertEqual(sync.main(["--repo", str(self.consumer),
+                                    "--source", str(self.source)]), 1)
+
+    def test_rejects_unsafe_transitive_dependency(self):
+        (self.source / "profiles").mkdir()
+        (self.source / "profiles/a.md").write_text(
+            "<!-- standards-requires: profiles/../../secrets.md -->\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/a.md"]
+        self.write_manifest()
+        self.assertEqual(sync.main(["--repo", str(self.consumer),
+                                    "--source", str(self.source)]), 1)
+
+    def test_rejects_missing_dependency(self):
+        (self.source / "profiles").mkdir()
+        (self.source / "profiles/a.md").write_text(
+            "<!-- standards-requires: profiles/missing.md -->\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/a.md"]
+        self.write_manifest()
+        self.assertEqual(sync.main(["--repo", str(self.consumer),
+                                    "--source", str(self.source)]), 1)
+
+    def test_check_detects_omitted_transitive_module(self):
+        (self.source / "profiles").mkdir()
+        (self.source / "profiles/a.md").write_text(
+            "<!-- standards-requires: architecture/dependencies.md -->\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/a.md"]
+        self.write_manifest()
+        self.assertEqual(sync.main(["--repo", str(self.consumer),
+                                    "--source", str(self.source)]), 0)
+        lockpath = self.consumer / sync.LOCK
+        lock = json.loads(lockpath.read_text())
+        lock["resolved_modules"] = ["profiles/a.md"]
+        lock["files"].pop("architecture/dependencies.md")
+        lockpath.write_text(json.dumps(lock))
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 1)
+
+    def test_check_detects_tampered_dependency(self):
+        (self.source / "profiles").mkdir()
+        (self.source / "profiles/a.md").write_text(
+            "<!-- standards-requires: architecture/dependencies.md -->\n")
+        self.commit_source()
+        self.manifest["modules"] = ["profiles/a.md"]
+        self.write_manifest()
+        sync.main(["--repo", str(self.consumer), "--source", str(self.source)])
+        (self.consumer / sync.DESTINATION / "architecture/dependencies.md").write_text("Changed")
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

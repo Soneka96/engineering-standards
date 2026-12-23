@@ -25,6 +25,8 @@ ALLOWED_ROOTS = frozenset({
 })
 ALLOWED_FILES = frozenset({"GOVERNANCE.md"})
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
+REQUIRES_PATTERN = re.compile(r"^[ \t]*<!-- standards-requires:[ \t]*(.*?)[ \t]*-->[ \t]*$")
+MAX_RESOLVED_MODULES = 512
 REPOSITORY_PATTERN = re.compile(
     r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?\Z"
 )
@@ -114,12 +116,55 @@ def resolve_source(manifest: dict, source_arg: str | None, stack: object) -> Pat
     return source
 
 
+def resolve_modules(roots: list[str], reader) -> dict[str, bytes]:
+    """Resolve only explicit, transitive, normative Markdown dependencies."""
+    result: dict[str, bytes] = {}
+    visiting: set[str] = set()
+
+    def visit(path: str) -> None:
+        validate_module(path)
+        if path in visiting:
+            raise SyncError(f"Cyclic standards dependency: {path}")
+        if path in result:
+            return
+        if len(result) + len(visiting) >= MAX_RESOLVED_MODULES:
+            raise SyncError("Too many resolved standards modules")
+        visiting.add(path)
+        try:
+            content = reader(path)
+            if not isinstance(content, bytes):
+                raise SyncError(f"Invalid source module bytes: {path}")
+            try:
+                lines = content.decode("utf-8").splitlines()
+            except UnicodeDecodeError as error:
+                raise SyncError(f"Non-UTF8 standards module: {path}") from error
+            for line in lines:
+                if "standards-requires:" not in line:
+                    continue
+                match = REQUIRES_PATTERN.fullmatch(line)
+                if match is None:
+                    raise SyncError(f"Malformed standards dependency declaration in {path}")
+                names = [name.strip() for name in match.group(1).split(",")]
+                if any(not name for name in names):
+                    raise SyncError(f"Empty standards dependency in {path}")
+                for name in names:
+                    visit(name)
+            result[path] = content
+        finally:
+            visiting.remove(path)
+
+    for root in roots:
+        visit(root)
+    return dict(sorted(result.items()))
+
+
 def expected_lock(manifest: dict, content_by_path: dict[str, bytes]) -> dict:
     return {
-        "schema": 1,
+        "schema": 2,
         "repository": manifest["repository"],
         "ref": manifest["ref"],
         "modules": manifest["modules"],
+        "resolved_modules": sorted(content_by_path),
         "files": {p: digest(data) for p, data in sorted(content_by_path.items())},
     }
 
@@ -128,15 +173,28 @@ def check(repo: Path, manifest: dict) -> None:
     lock = load_lock(repo)
     if lock is None:
         raise SyncError("Lockfile missing; run sync first")
-    if (lock.get("schema") != 1 or lock.get("repository") != manifest["repository"]
+    resolved = lock.get("resolved_modules")
+    if (lock.get("schema") != 2 or lock.get("repository") != manifest["repository"]
             or lock.get("ref") != manifest["ref"]
             or lock.get("modules") != manifest["modules"]
-            or set(lock["files"]) != set(manifest["modules"])):
-        raise SyncError("Lockfile does not match the pinned manifest")
-    for module, expected in lock["files"].items():
+            or not isinstance(resolved, list)
+            or resolved != sorted(set(resolved))
+            or set(lock["files"]) != set(resolved)):
+        raise SyncError("Lockfile does not match pinned manifest/resolved dependencies")
+
+    def read_generated(module: str) -> bytes:
         target = repo / DESTINATION / module
-        if not target.is_file() or target.is_symlink() or digest(target.read_bytes()) != expected:
+        if not target.is_file() or target.is_symlink():
+            raise SyncError(f"Missing or unsafe generated standard: {module}")
+        content = target.read_bytes()
+        if digest(content) != lock["files"].get(module):
             raise SyncError(f"Missing or modified generated standard: {module}")
+        return content
+
+    actual = resolve_modules(manifest["modules"], read_generated)
+    if set(actual) != set(resolved):
+        raise SyncError("Lockfile omits or adds required transitive modules")
+
     managed = repo / DESTINATION
     if managed.exists():
         extra = {
@@ -150,17 +208,18 @@ def check(repo: Path, manifest: dict) -> None:
 
 def sync(repo: Path, manifest: dict, source: Path) -> None:
     previous = load_lock(repo)
-    source_data = {}
-    for module in manifest["modules"]:
+    def read_source(module: str) -> bytes:
         candidate = source / module
         if not candidate.is_file() or candidate.is_symlink():
             raise SyncError(f"Missing or unsafe source module: {module}")
-        source_data[module] = candidate.read_bytes()
+        return candidate.read_bytes()
+
+    source_data = resolve_modules(manifest["modules"], read_source)
 
     target_root = repo / DESTINATION
     if target_root.is_symlink():
         raise SyncError("Generated standards directory cannot be a symlink")
-    for module in manifest["modules"]:
+    for module in source_data:
         target = target_root / module
         if target.is_symlink() or any(p.is_symlink() for p in target.parents if p != repo.parent):
             raise SyncError(f"Refusing symlink target: {module}")
