@@ -1,12 +1,25 @@
-# Language and framework profiles
+# Language and framework architecture profiles
 
-Profiles contain only stack-specific rules; they specialize, but do not override, shared engineering principles.
+## Mandatory selection rule
 
-Available profiles:
+**PROF-001 — Same stack, same architecture (MUST).** A language + framework/runtime + application-kind combination has one centrally owned canonical architecture. Every consuming project using that combination follows the same default contracts for feature organization, dependency direction, state, responsibilities, naming, and testing. One project's accidental layout or an agent's preferences do not constitute a new architecture.
 
-- [Dart and Flutter](flutter.md) — feature-first Redux/GetIt projects and their alternatives.
-- [TypeScript / React / Cloudflare](typescript-web.md) — browser, API and runtime boundaries.
-- [Java / NeoForge](java-neoforge.md) — native Minecraft registration, world lifecycle and dedicated-server correctness.
-- [C# / native integration](dotnet-native.md) — host processes, IPC and native adapters.
+**PROF-002 — Distinct application kinds (MUST).** Language alone is insufficient to identify an architecture: Dart + Flutter application is distinct from Dart backend; TypeScript + React frontend is distinct from TypeScript backend. Shared language style may apply to both, but their architectural profiles differ.
 
-A consumer selects only relevant profiles. These profiles are initial baselines, not mechanically merged copies of existing repositories; compare detailed local rules before migrating.
+**PROF-003 — Stack specificity and exceptions (MUST).** Consumers select all applicable profiles in the standards manifest. Project-specific constraints may add rules, not silently replace the common stack architecture. An incompatible need requires an approved, narrowly scoped exception or a new centrally reviewed profile.
+
+**PROF-004 — No arbitrary framework conversions (MUST).** An agent must not introduce a new application architecture or switch a framework, state solution, or layering standard without approved architecture changes. Shared profiles must be detailed enough to guide actual implementation; placeholder guidance is not considered migration-ready.
+
+## Initial profiles
+
+These are **provisional, incomplete** profiles pending dedicated conflict review. They do not yet constitute final contracts for automatic migration:
+
+- [Dart + Flutter application](flutter.md), applicable to all adopted Flutter apps irrespective of target mobile/web/desktop. Platform-specific behavior is an extension.
+- Dart backend: **to be specified** when a real backend target is reviewed.
+- [TypeScript web](typescript-web.md): currently mixes React and backend; must be split into **TypeScript + React frontend** and **TypeScript backend** architecture before broad adoption.
+- [Java + NeoForge mod](java-neoforge.md).
+- [C# / native integration](dotnet-native.md): must be refined for the specific host/runtime kind.
+
+Language-wide style rules, where needed, will be separated from these application profiles during consolidation. Do not treat different profiles as contradictory merely because their application kinds differ.
+
+See [Decision 0002](../decisions/0002-shared-stack-specific-architecture.md).

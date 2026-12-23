@@ -4,5 +4,6 @@ Shared ADRs record decisions that are cross-project in scope. Use [the ADR templ
 
 Accepted ADRs:
 - [0001: Version-pinned local standards](0001-version-pinned-local-standards.md)
+- [0002: Shared architecture per stack and application kind](0002-shared-stack-specific-architecture.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
