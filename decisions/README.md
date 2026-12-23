@@ -38,4 +38,6 @@ Accepted ADRs:
 
 - [0128–0137: Java / NeoForge feature-first architecture and verification](0128-0137-java-neoforge.md)
 
+- [0138–0147: C++ native process boundaries, ownership and IPC safety](0138-0147-cpp-native.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
