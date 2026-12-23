@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–075 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–079 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -665,10 +665,61 @@ SaveUserSuccessAction reducer group:
   saved data + saveStatus + error + retained unrelated fields
 ```
 
+**FLUTTER-078 — Small typed NavigatorService API (MUST).** Navigation actions are dispatched from widget-specific ViewModel callbacks and handled as side effects by `NavigationMiddleware`, which delegates to an injected `NavigatorService`. The service exposes the small typed operations `go`, `push`, `replace` and `pop`, translating to the corresponding GoRouter operations; it does not duplicate router registration, redirect policies or GoRouter internals. Keep canonical destinations, path/query parameter encoding and access policies in the approved routing configuration. The service must not import Redux actions or own feature/domain data; callers request typed destinations with required parameters. Testing mocks this narrow service at the middleware boundary.
+
+```dart
+/// Navigates between registered app destinations.
+abstract class INavigatorService {
+  /// Navigates to [route] with optional path parameters.
+  void go(String route, {Map<String, String> pathParameters = const {}});
+
+  /// Pushes [route] with optional path parameters.
+  void push(String route, {Map<String, String> pathParameters = const {}});
+
+  /// Replaces the current route with [route].
+  void replace(String route, {Map<String, String> pathParameters = const {}});
+
+  /// Returns to the previous route.
+  void pop();
+}
+```
+
+**FLUTTER-079 — Complete localized ICU messages (MUST).** Author complete user-visible utterances—including sentence structure, punctuation, plural/select branches and dynamic placeholders—in semantic-camelCase ARB messages. Widgets pass properly typed values to generated localization methods; they do not concatenate independently translated words, add question marks or build grammatical sentences using string interpolation. Keep ICU placeholder metadata and message grammar valid for every supported locale under the mandatory ARB parity check. Use separate complete keys when a sentence's linguistic context differs; ordinary nonlinguistic visual layout remains widget-owned.
+
+```json
+{
+  "deleteUserConfirmation": "Delete {name}?",
+  "@deleteUserConfirmation": {
+    "description": "Confirms deletion of the named user.",
+    "placeholders": {"name": {"type": "String"}}
+  }
+}
+```
+```dart
+Text(AppLocalizations.of(context)!.deleteUserConfirmation(user.name))
+```
+
+**FLUTTER-080 — Central AppRoutes and GoRouter registration (MUST).** Keep one application-owned routing module with canonical `AppRoutes` route identities/paths, central GoRouter registration and centralized `AppRouteAccess` policy. Do not scatter registered GoRoute definitions or path constants throughout individual feature modules, and do not duplicate route access checks inside feature widgets. Feature screens and route-aware input actions remain feature-owned; root routing composes each destination's screen factory, verified guards, fallback behavior, parameter parsing/encoding and required shell behavior. This specializes the already-approved route identity and access policy rules; applications may organize multiple cohesive files inside the central app routing module but must preserve a single authoritative registration graph.
+
+```text
+app/routing/
+  app_routes.dart        # Canonical paths and names
+  app_router.dart        # One GoRouter registration graph
+  app_route_access.dart  # Centralized access policy
+```
+
+**FLUTTER-081 — Platform-native strings with synchronized locale coverage (MUST).** Flutter-rendered text continues to use generated ARB localization, while Android/iOS OS-facing permission, notification, entitlement and similar native-resource strings use the platform's supported localization files (`strings.xml`, `InfoPlist.strings`, `Localizable.strings` as applicable). For the locale set supported by each shipped platform, maintain corresponding native localizations whenever that platform presents those strings, and verify updates to existing/native keys across supported locales alongside ARB changes where applicable. Do not attempt to replace OS-required native resources with ARB-only strings. Keep technical identifiers out of translated display text.
+
+```text
+Flutter → lib/l10n/app_en.arb, app_pt.arb, ...
+Android → res/values*/strings.xml
+iOS → *.lproj/InfoPlist.strings or Localizable.strings
+```
+
 ## Review still required before broad adoption
 
 FleetQR, TEKT, Flutter Starter and another codebase contain additional presentation, source-layout, test and UI details to reconcile. Screens/widgets (without mandatory sections), common source suffixes, test grouping and meaningful type assertions are now settled; other rules must be reviewed before adoption.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as framework setup and test-scope edge cases) remain under review; the middleware routing and handler structure are approved.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, remaining testing subrules (such as framework setup and test-scope edge cases) remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.

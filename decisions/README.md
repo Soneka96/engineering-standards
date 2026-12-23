@@ -24,5 +24,6 @@ Accepted ADRs:
 - [0064–0067: Flutter route inputs, ViewModel copy, feature DI and localization](0064-0067-flutter-routes-viewmodels-di-l10n.md)
 - [0068–0071: Flutter ARB parity, semantic keys, connector equality and route access](0068-0071-flutter-i18n-connectors-route-access.md)
 - [0072–0075: Flutter datasource exceptions, shared mapping, i18n tests and Redux verification](0072-0075-flutter-exceptions-mapping-and-tests.md)
+- [0076–0079: Flutter navigation service, ICU messages, centralized routes and native locales](0076-0079-flutter-navigation-icu-routes-native-locales.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
