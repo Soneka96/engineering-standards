@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–055 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–059 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -450,6 +450,47 @@ enum SyncStatus {
 test/files/user/user_success.json
 test/files/chat/chat_history.json
 test/files/files_reader.dart
+```
+
+**FLUTTER-058 — FleetQR action forwarding (MUST).** A Redux middleware dispatch path forwards each **accepted** action with `next(action)` **exactly once and before side effects**. An action rejected by a valid operation guard (for example an already-pending duplicate write) must neither forward nor perform side effects. Actions not handled by that middleware pass through via `next(action)`. The Redux interface `call()` remains responsible for forwarding and for dispatching the approved typed private operation handlers; do not make handlers call `next` again or forward after launching asynchronous work. This ensures reducers see the accepted request/loading transition before its async operation starts. Keep guards minimal and consistent with Decisions 030 and 033.
+
+```dart
+@override
+dynamic call(Store<AppState> store, dynamic action, NextDispatcher next) {
+  if (action is SaveUserAction) {
+    if (store.state.user.saveStatus == OperationStatus.loading) {
+      return; // Rejected: no forward, no write.
+    }
+    final dynamic result = next(action); // Exactly once, before effects.
+    _saveUser(store, action); // Operation handler, async.
+    return result;
+  }
+  return next(action); // Unhandled action still forwarded once.
+}
+```
+
+**FLUTTER-059 — Test meaningful dependency graphs (MUST).** Test GetIt registrations/composition at meaningful feature/application boundaries where incorrect resolution, scope, disposal or collaborator wiring could break real behavior. Verify that representative entry points can be resolved and, when needed, have correct lifetime/scope—not mechanically every individual `sl.register*` call just to achieve a registration count. Favor isolated test scopes and relevant Mocktail collaborators. Do not rely solely on manual application startup to discover broken critical dependency graphs, and do not test framework GetIt internals.
+
+```dart
+final UserMiddleware middleware = sl<UserMiddleware>();
+expect(middleware, isA<UserMiddleware>());
+// Also verify actual wiring/lifetime when it matters.
+```
+
+**FLUTTER-060 — `getX()` names are allowed (MUST NOT ban).** Dart application code may use `getUser()`, `getSelectedUser()` or other `getX()` method names when clear for the codebase; unlike another codebase's local style, do **not** ban `get`-prefixed methods or enforce mandatory `fetch`/`load` renaming. Normal API clarity, responsibility and naming consistency still apply. Getters remain appropriate for property-like synchronous access, and async methods must expose their `Future` types. Method names are not required to encode whether I/O happens.
+
+```dart
+Future<UserEntity> getUser(int id);
+UserEntity? getSelectedUser();
+```
+
+**FLUTTER-061 — Theme-first styling with justified local styles (MUST).** Use Flutter `ThemeData` and `TextTheme` as the primary design-system source for typography, color and component treatment; use `ThemeExtension` or centrally owned tokens where needed for app-specific semantics. Local `TextStyle` or color overrides are allowed for genuine exceptional presentation requirements, rather than banned in favor of a separate `TextStyles.*` library. Reuse existing theme values and `copyWith()` for small adjustments, and avoid repeated arbitrary hardcoded styles across screens. This applies to every opted-in Flutter app, not only Material-oriented management UIs.
+
+```dart
+Text(
+  'Profile',
+  style: Theme.of(context).textTheme.titleLarge,
+);
 ```
 
 ## Review still required before broad adoption

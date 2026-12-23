@@ -19,5 +19,6 @@ Accepted ADRs:
 - [0044–0047: Flutter file classes, null safety, docs and parameter signatures](0044-0047-flutter-file-null-docs-parameters.md)
 - [0048–0051: Flutter exceptions, async flow, const and collection contracts](0048-0051-flutter-errors-async-const-collections.md)
 - [0052–0055: Flutter Equatable, logger, enum docs and JSON fixtures](0052-0055-flutter-equatable-logging-enums-fixtures.md)
+- [0056–0059: Flutter middleware forwarding, DI verification, getter naming and themes](0056-0059-flutter-middleware-di-naming-themes.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
