@@ -36,3 +36,7 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 - No automatic rewriting of `AGENTS.md`/`CLAUDE.md` and no automatic code refactoring.
 - The initial tool distributes selected file paths, not transitive Markdown links. Select linked files explicitly when agents must read them offline.
 - Standard updates are controlled by an explicit adoption PR; do not overwrite staged work or files outside `ai/standards/`.
+
+## Modular Flutter and commit hooks
+
+Select profiles/flutter.md and every linked profiles/flutter/*.md module explicitly in the manifest, plus workflows/commit-hooks.md. Adopt incrementally; record existing deviations and approved exceptions. Hook installation is explicit and pending tested executable distribution; Markdown sync alone does not install hooks.

@@ -26,4 +26,6 @@ Accepted ADRs:
 - [0072–0075: Flutter datasource exceptions, shared mapping, i18n tests and Redux verification](0072-0075-flutter-exceptions-mapping-and-tests.md)
 - [0076–0079: Flutter navigation service, ICU messages, centralized routes and native locales](0076-0079-flutter-navigation-icu-routes-native-locales.md)
 
+- [0080–0089: Flutter final conventions, tooling and adoption](0080-0089-flutter-finalization.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.

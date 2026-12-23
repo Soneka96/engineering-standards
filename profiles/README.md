@@ -14,7 +14,7 @@
 
 These are in different stages of review; do not assume any is ready for automated migration:
 
-- [Dart + Flutter application](flutter.md): **Redux/GetIt architecture approved** based on FleetQR; detailed rules still being reconciled with TEKT and Flutter Starter. Applies to mobile/web/desktop Flutter apps.
+- [Dart + Flutter application](flutter.md): **Redux/GetIt architecture and decisions 003–089 approved**; modular profile, pending final example audit and consumer pilot. Applies to mobile/web/desktop Flutter apps.
 - Dart backend: **to be specified** when a real backend target is reviewed.
 - [TypeScript web](typescript-web.md): currently mixes React and backend; must be split into **TypeScript + React frontend** and **TypeScript backend** architecture before broad adoption.
 - [Java + NeoForge mod](java-neoforge.md): provisional.
