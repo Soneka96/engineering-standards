@@ -5,4 +5,4 @@ Select [shared TypeScript conventions](typescript.md) and the applicable applica
 - [Content website](typescript-content.md)
 - [Backend](typescript-backend.md) (provisional)
 
-Decisions 094, 095 and 103 remain pending. Do not treat these profiles as migration-ready until resolved.
+Frontend decisions 090–105 approved; detailed consistency audit and implementation pilot remain pending. Backend remains provisional.
