@@ -20,7 +20,7 @@
 **IMP-005 — Verify (MUST).** Run relevant checks and integration/runtime tests when behavior depends on real frameworks or servers. Record exactly what ran and what did not.
 
 **IMP-006 — Handoff (MUST).**
-- Confirm the PR title uses `[<four-digit-task-ID>-<two-digit-PR-sequence>]`.
+- Confirm the PR title uses `[<task-ID>-<two-digit-PR-sequence>]`; the task ID has four digits unless the project kept earlier IDs.
 - Report task ID, PR sequence, decisions, breaking changes, known limitations, branch/commits, test results and outstanding approval requirements.
 - Maintain the task's list of PRs, fixes and associated GitHub issues separately from GitHub's numeric issue IDs.
 

@@ -8,7 +8,7 @@ from pathlib import Path
 GROUPS = {"Added", "Changed", "Fixed", "Removed"}
 RELEASE = re.compile(r"## \d+\.\d+\.\d+ - \d{4}-\d{2}-\d{2}")
 MAX_WORDS = 20
-SKIPPED = {".git", "node_modules", "build", ".dart_tool", "standards"}
+SKIPPED = {".git", "node_modules", "build", ".dart_tool", ".standards-tool", "standards"}
 
 
 def check_changelog(text: str) -> list[str]:

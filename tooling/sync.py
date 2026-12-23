@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -37,7 +39,28 @@ class SyncError(Exception):
 
 
 def digest(content: bytes) -> str:
-    return hashlib.sha256(content).hexdigest()
+    """Hash text independently of the line endings a Git checkout chooses."""
+    return hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def is_link(path: Path) -> bool:
+    """True for a symlink or a Windows junction."""
+    if path.is_symlink():
+        return True
+    try:
+        tag = getattr(os.lstat(path), "st_reparse_tag", 0)
+    except OSError:
+        return False
+    return tag != 0 and tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
+
+
+def reject_links(repo: Path, path: Path) -> None:
+    """Refuse a path that reaches its target through a link inside the repo."""
+    current = repo
+    for part in path.relative_to(repo).parts:
+        current = current / part
+        if is_link(current):
+            raise SyncError(f"Refusing linked path: {current.relative_to(repo).as_posix()}")
 
 
 def read_manifest(repo: Path) -> dict:
@@ -77,6 +100,7 @@ def validate_module(module: object) -> str:
 
 def load_lock(repo: Path) -> dict | None:
     file = repo / LOCK
+    reject_links(repo, file)
     if not file.exists():
         return None
     try:
@@ -184,9 +208,8 @@ def check(repo: Path, manifest: dict) -> None:
 
     def read_generated(module: str) -> bytes:
         target = repo / DESTINATION / module
-        if (not target.is_file() or target.is_symlink()
-                or (repo / DESTINATION).is_symlink()
-                or any(parent.is_symlink() for parent in target.parents if parent != repo.parent)):
+        reject_links(repo, target)
+        if not target.is_file():
             raise SyncError(f"Missing or unsafe generated standard: {module}")
         content = target.read_bytes()
         if digest(content) != lock["files"].get(module):
@@ -211,21 +234,24 @@ def check(repo: Path, manifest: dict) -> None:
 def sync(repo: Path, manifest: dict, source: Path) -> None:
     previous = load_lock(repo)
     def read_source(module: str) -> bytes:
-        candidate = source / module
-        if (not candidate.is_file() or candidate.is_symlink()
-                or not candidate.resolve().is_relative_to(source.resolve())):
+        # Read the pinned commit, never the working tree of the source clone.
+        ref = manifest["ref"]
+        entry = run_git("-C", str(source), "ls-tree", ref, "--", module)
+        if not entry.startswith(("100644 blob ", "100755 blob ")):
             raise SyncError(f"Missing or unsafe source module: {module}")
-        return candidate.read_bytes()
+        return subprocess.run(
+            ["git", "-C", str(source), "cat-file", "blob", f"{ref}:{module}"],
+            check=True, capture_output=True,
+        ).stdout
 
     source_data = resolve_modules(manifest["modules"], read_source)
 
     target_root = repo / DESTINATION
-    if target_root.is_symlink():
-        raise SyncError("Generated standards directory cannot be a symlink")
+    # Every path this run writes or removes, checked before the first change.
+    for module in set(source_data) | set(previous["files"] if previous else ()):
+        reject_links(repo, target_root / module)
     for module in source_data:
         target = target_root / module
-        if target.is_symlink() or any(p.is_symlink() for p in target.parents if p != repo.parent):
-            raise SyncError(f"Refusing symlink target: {module}")
         if target.exists() and (previous is None or module not in previous["files"]):
             raise SyncError(f"Refusing to overwrite unmanaged file: {module}")
 

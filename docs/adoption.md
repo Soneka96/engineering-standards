@@ -14,6 +14,24 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 6. Run `python tooling/sync.py --repo PATH --check` and add it to CI before merging the adoption PR.
 7. Run `python tooling/check_docs.py --repo PATH` to check changelog shape (DOC-005, DOC-006).
 
+## Running the checks in CI
+
+The sync copies rules, not tools. CI checks out this repository at the commit pinned in the manifest and runs the tools from there:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: actions/checkout@v4
+  with:
+    repository: Soneka96/engineering-standards
+    ref: REPLACE_WITH_THE_PINNED_COMMIT_SHA
+    path: .standards-tool
+- uses: actions/setup-python@v5
+  with:
+    python-version: '3.11'
+- run: python .standards-tool/tooling/sync.py --repo . --check
+- run: python .standards-tool/tooling/check_docs.py --repo .
+```
+
 ## Running the synchronization tool
 
 From a clone of this repository:
@@ -24,6 +42,8 @@ python tooling/sync.py --repo ../my-project --check
 ```
 
 From a consumer with a pinned manifest, use `--source /path/to/engineering-standards` or omit `--source` to fetch the exact commit via Git.
+
+Sync reads the files of the pinned commit, not the working files of the source clone. Line-ending conversion by Git does not count as a modification.
 
 The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 

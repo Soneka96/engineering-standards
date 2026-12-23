@@ -17,6 +17,7 @@
 - Example: `[0001-01] Implement configurable landmarks`.
 - The PR body links the task record and related GitHub issues. GitHub issue numbers do not replace the internal ID.
 - Do not abbreviate task IDs (`1` or `01`): IDs are four digits and sequences two (`01`, `02`) by default.
+- Tasks that keep an ID assigned before adoption (GIT-005) use that ID in branches and PR titles.
 
 **GIT-004 — Vertical PR boundaries (MUST).**
 - Each PR should deliver a cohesive, independently reviewable and working vertical slice: behavior, dependencies/wiring, tests and relevant documentation.

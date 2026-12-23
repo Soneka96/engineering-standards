@@ -1,6 +1,7 @@
 """Offline tests for the pinned standards distribution tool."""
 import importlib.util
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -56,6 +57,50 @@ class SyncTests(unittest.TestCase):
         sync.main(["--repo", str(self.consumer), "--source", str(self.source)])
         (self.consumer / sync.DESTINATION / "principles/engineering.md").write_text("Tampered")
         self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 1)
+
+    def run_sync(self):
+        return sync.main(["--repo", str(self.consumer), "--source", str(self.source)])
+
+    def link_directory(self, link, target):
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+        else:
+            os.symlink(target, link, target_is_directory=True)
+
+    def test_check_accepts_converted_line_endings(self):
+        self.run_sync()
+        target = self.consumer / sync.DESTINATION / "principles/engineering.md"
+        target.write_bytes(b"Shared rules\r\n")
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 0)
+
+    def test_distributes_the_pinned_commit_not_local_edits(self):
+        (self.source / "principles/engineering.md").write_text("Uncommitted\n")
+        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual((self.consumer / sync.DESTINATION /
+                          "principles/engineering.md").read_text(), "Shared rules\n")
+
+    def test_cleanup_does_not_follow_a_linked_directory(self):
+        self.run_sync()
+        outside = Path(self.temp.name) / "outside"
+        managed = self.consumer / sync.DESTINATION / "architecture"
+        managed.rename(outside)
+        self.link_directory(managed, outside)
+        self.manifest["modules"] = ["principles/engineering.md"]
+        self.write_manifest()
+        self.assertEqual(self.run_sync(), 1)
+        self.assertTrue((outside / "dependencies.md").exists())
+
+    def test_refuses_a_linked_lockfile(self):
+        external = Path(self.temp.name) / "external.json"
+        external.write_text('{"files": {}}')
+        (self.consumer / "ai").mkdir()
+        try:
+            os.symlink(external, self.consumer / sync.LOCK)
+        except OSError:
+            self.skipTest("this account cannot create file symlinks")
+        self.assertEqual(self.run_sync(), 1)
+        self.assertEqual(external.read_text(), '{"files": {}}')
 
     def test_detects_manifest_drift(self):
         sync.main(["--repo", str(self.consumer), "--source", str(self.source)])
