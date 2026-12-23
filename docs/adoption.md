@@ -6,7 +6,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Pilot workflow
 
-1. Select relevant shared files and pin the source's full commit SHA in a local `.engineering-standards.json`.
+1. Select relevant shared files, always including `workflows/documentation.md`, and pin the source's full commit SHA in a local `.engineering-standards.json`.
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).

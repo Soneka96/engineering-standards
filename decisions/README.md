@@ -45,6 +45,7 @@ Accepted ADRs:
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
 
 - [0158: Direct middleware, unsilenced checks and required layers](0158-middleware-checks-and-layers.md)
+- [0159: Documentation and changelog rules](0159-documentation-and-changelog-rules.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)

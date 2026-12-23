@@ -8,7 +8,7 @@
 
 **PROF-003 — Stack specificity and exceptions (MUST).** Consumers select all applicable profiles in the standards manifest. Project-specific constraints may add rules, not silently replace the common stack architecture. An incompatible need requires an approved, narrowly scoped exception or a new centrally reviewed profile.
 
-**PROF-004 — No arbitrary framework conversions (MUST).** An agent must not introduce a new application architecture or switch a framework, state solution, or layering standard without approved architecture changes. Shared profiles must be detailed enough to guide actual implementation; placeholder guidance is not considered migration-ready.
+**PROF-004 — No arbitrary framework conversions (MUST).** An agent must not introduce a new application architecture or switch a framework, state solution, or layering standard without approved architecture changes. Do not adopt a profile that holds only placeholder guidance.
 
 ## Profiles
 

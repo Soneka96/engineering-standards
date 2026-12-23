@@ -2,7 +2,7 @@
 
 [Profile index](../flutter.md)
 
-**FLUTTER-018 — Screens and widgets, without mandatory sections (MUST).** A `Screen` is a coherent top-level presentation destination or screen-sized content owner; a `Widget` is a focused part of a screen, whether it is small, substantial, reusable, or independently Redux-connected. Do not prescribe a separate `Section` class/category or `sections/` directory. When a screen needs substantial composition, use descriptive widgets and meaningful nested widget folders. A screen can use widgets directly and can itself own its `StoreConnector` and ViewModel when appropriate; independently Redux-connected child widgets still own their own ViewModels (FLUTTER-036).
+**FLUTTER-018 — Screens and widgets (MUST).** A `Screen` is a coherent top-level presentation destination or screen-sized content owner; a `Widget` is a focused part of a screen, whether it is small, substantial, reusable, or independently Redux-connected. There is no separate `Section` class category or `sections/` directory. When a screen needs substantial composition, use descriptive widgets and meaningful nested widget folders. A screen can use widgets directly and can itself own its `StoreConnector` and ViewModel when appropriate; independently Redux-connected child widgets still own their own ViewModels (FLUTTER-036).
 
 **FLUTTER-023 — Stable widget keys for interaction (MUST).** Give every authored interactive UI element a stable, meaningful `Key`: actions such as buttons, inputs, toggles, selectable list items, and interactive controls. Use predictable kebab-case `ValueKey` / `Key` identifiers (with stable item identity where repeated). Also key non-interactive containers when tests need to target their specific appearance or geometry. Do not assign arbitrary index-based keys for reordered lists or require keys on purely decorative UI. Keys support tests and identity, but do not replace Flutter semantics and accessible labels.
 
@@ -14,7 +14,7 @@ ElevatedButton(
 )
 ```
 
-**FLUTTER-061 — Theme-first styling with justified local styles (MUST).** Use Flutter `ThemeData` and `TextTheme` as the primary design-system source for typography, color and component treatment; use `ThemeExtension` or centrally owned tokens where needed for app-specific semantics. Local `TextStyle` or color overrides are allowed for genuine exceptional presentation requirements, rather than banned in favor of a separate `TextStyles.*` library. Reuse existing theme values and `copyWith()` for small adjustments, and avoid repeated arbitrary hardcoded styles across screens. This applies to every opted-in Flutter app, not only Material-oriented management UIs.
+**FLUTTER-061 — Theme-first styling with justified local styles (MUST).** Use Flutter `ThemeData` and `TextTheme` as the primary design-system source for typography, color and component treatment; use `ThemeExtension` or centrally owned tokens where needed for app-specific semantics. Local `TextStyle` or color overrides are allowed for genuine exceptional presentation requirements; a separate `TextStyles.*` library is not required. Reuse existing theme values and `copyWith()` for small adjustments, and avoid repeated arbitrary hardcoded styles across screens. This applies to every Flutter app, whatever its design language.
 
 ```dart
 Text(

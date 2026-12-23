@@ -104,7 +104,7 @@ enum SyncStatus {
 }
 ```
 
-**DART-010 — `getX()` names are allowed (MUST).** Dart application code may use `getUser()`, `getSelectedUser()` or other `getX()` method names when clear for the codebase; reviewers and agents MUST NOT ban `get`-prefixed methods or force `fetch`/`load` renaming. Normal API clarity, responsibility and naming consistency still apply. Getters remain appropriate for property-like synchronous access, and async methods must expose their `Future` types. Method names are not required to encode whether I/O happens.
+**DART-010 — `getX()` names (MUST).** `getX()`, such as `getUser()` or `getSelectedUser()`, is a valid method name; do not rename it to `fetch` or `load` for style. Use a getter for property-like synchronous access. Async methods expose their `Future` types, and method names need not say whether I/O happens.
 
 ```dart
 Future<UserEntity> getUser(int id);

@@ -9,6 +9,7 @@
     "architecture/state.md",
     "architecture/contracts.md",
     "workflows/git.md",
+    "workflows/documentation.md",
     "workflows/implementation.md",
     "testing/verification.md",
     "profiles/java-neoforge.md"

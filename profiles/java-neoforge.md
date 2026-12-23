@@ -32,7 +32,7 @@ src/main/java/com/example/mod/
     platform/
 ```
 
-The example depicts ownership, not a mandatory folder/file count. Feature public APIs must not expose internal implementation details merely for convenience. This preserves the intent of shared ARCH-001–005.
+The example depicts ownership, not a mandatory folder/file count. Feature public APIs must not expose internal implementation details merely for convenience.
 
 **NEOFORGE-002 — Native registration and lifecycle (MUST).** Use NeoForge-native DeferredRegister, event buses and lifecycle callbacks for game registration and initialization. Keep lifecycle and client/server platform callbacks in appropriate adapters/composition modules, not inside independent business/domain logic. Do not invent a parallel registry framework or rely on unsafe static initialization order.
 
