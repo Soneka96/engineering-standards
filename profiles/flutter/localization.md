@@ -11,7 +11,7 @@
 Text(AppLocalizations.of(context)!.saveUser)
 ```
 
-**FLUTTER-070 — Mandatory ARB locale parity (MUST).** Every supported application locale must have the same complete set of authored ARB translation keys and compatible ICU placeholder names, types and interpolation contracts. The canonical template locale defines the contract; adding, modifying or removing a key must update every supported locale in the same complete change. Verify parity through a deterministic CI/test check, failing verification for missing/mismatched keys and placeholders. A single-locale application still uses ARB per Decision 067, with parity checks applying when more locales are enabled. Platform-native localization resources (such as permissions/notifications) must remain consistent with each platform's actual localization mechanisms and supported locale set.
+**FLUTTER-070 — Mandatory ARB locale parity (MUST).** Every supported application locale must have the same complete set of authored ARB translation keys and compatible ICU placeholder names, types and interpolation contracts. The canonical template locale defines the contract; adding, modifying or removing a key must update every supported locale in the same complete change. Verify parity through a deterministic CI/test check, failing verification for missing/mismatched keys and placeholders. A single-locale application still uses ARB per FLUTTER-069, with parity checks applying when more locales are enabled. Platform-native localization resources (such as permissions/notifications) must remain consistent with each platform's actual localization mechanisms and supported locale set.
 
 ```text
 lib/l10n/app_en.arb  → saveUser, confirmDelete
@@ -19,7 +19,7 @@ lib/l10n/app_pt.arb  → saveUser, confirmDelete
 CI parity check     → fail if a key or placeholder is missing/mismatched
 ```
 
-**FLUTTER-071 — Semantic camelCase ARB keys (MUST).** Name authored Flutter ARB message keys with descriptive semantic `lowerCamelCase` identifiers that communicate user-facing meaning and context, for example `forgotPasswordTitle`, `invalidEmailError`, `confirmDeleteDialogTitle`. Do not use category prefixes, PascalCase segments or arbitrary numbered suffixes (`msg_...`, `err_..._1`). Avoid duplicate keys for identical shared text merely to encode feature ownership; qualify ambiguous keys contextually. Keep `@<key>` ARB metadata, descriptions and placeholder specifications consistent across locales and compatible with Flutter's generator. This specializes the already-approved centralized ARB contract.
+**FLUTTER-071 — Semantic camelCase ARB keys (MUST).** Name authored Flutter ARB message keys with descriptive semantic `lowerCamelCase` identifiers that communicate user-facing meaning and context, for example `forgotPasswordTitle`, `invalidEmailError`, `confirmDeleteDialogTitle`. Do not use category prefixes, PascalCase segments or arbitrary numbered suffixes (`msg_...`, `err_..._1`). Avoid duplicate keys for identical shared text merely to encode feature ownership; qualify ambiguous keys contextually. Keep `@<key>` ARB metadata, descriptions and placeholder specifications consistent across locales and compatible with Flutter's generator. This specializes FLUTTER-069.
 
 ```json
 {

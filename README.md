@@ -19,6 +19,8 @@ Projects should reuse deliberate architecture and engineering decisions, not ind
 | Implementation and review | [Implementation](workflows/implementation.md) |
 | Testing | [Verification](testing/verification.md) |
 | Rule authority and exceptions | [Governance](GOVERNANCE.md) |
+| Writing rules | [Writing rules](workflows/writing-rules.md) |
+| Why a rule exists, and profile status | [Decisions](decisions/README.md) |
 | Existing-project rollout | [Adoption](docs/adoption.md) |
 
 ## Rule model

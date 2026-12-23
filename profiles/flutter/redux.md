@@ -2,7 +2,7 @@
 
 [Profile index](../flutter.md)
 
-**FLUTTER-003 — State updates (MUST).** Reducers are pure and synchronous; typed actions represent state transitions. Feature middleware and its injected typed operation handlers own asynchronous effects; operation handlers call injected *domain use cases*, not repositories, datasources, HTTP clients or platform APIs directly. For a use-case-backed asynchronous operation, use operation-specific request, success and failure actions. Pure local Redux transitions do not need middleware.
+**FLUTTER-003 — State updates (MUST).** Reducers are pure and synchronous; typed actions represent state transitions. Feature middleware owns asynchronous effects and calls injected *domain use cases*, not repositories, datasources, HTTP clients or platform APIs directly. For a use-case-backed asynchronous operation, use operation-specific request, success and failure actions. Pure local Redux transitions do not need middleware.
 
 **FLUTTER-004 — Reading state (MUST).** Selectors are the authoritative read/derivation boundary from Redux. A Redux-connected widget owns a dedicated typed ViewModel built from selectors and dispatch callbacks, with its own StoreConnector. Pure presentational children receive values and callbacks instead of store access. No widget or ViewModel performs domain/data I/O.
 
@@ -37,19 +37,35 @@ abstract final class UserSelectors {
 
 ```dart
 // Correct: another middleware operation is reached through its action.
-void _onSave(Store<AppState> store, SaveAction action) {
+void _save(Store<AppState> store, SaveAction action) {
   store.dispatch(RefreshItemsAction());
 }
 
 // Incorrect: one middleware handler calls another handler directly.
-// _onSave(...) { _refreshItems(store, RefreshItemsAction()); }
+// _save(...) { _refreshItems(store, RefreshItemsAction()); }
 ```
 
-**FLUTTER-015 — Typed middleware and reducer handlers (MUST).** The coordinating feature middleware's private **action routing** methods use the named `_operation(Store<AppState> store, XxxAction action)` contract and delegate to typed injected operation-handler classes, which expose `Future<void> execute(Store<AppState> store, XxxAction action)` for asynchronous business operations. Router/handler methods take the typed action and Store, never arbitrary business parameters or `BuildContext`. For entirely synchronous routing/handlers use `void`, not pointless `async`. Handler names remove the `Action` suffix and lowercase the first letter. Synchronous handlers with no asynchronous work use `void` instead of pointless `async`. Each feature reducer uses a typed `FeatureState _operationReducer(FeatureState state, XxxAction action)` function registered through `TypedReducer`/`combineReducers`; keep this method-signature and naming convention for reducers without changing existing action semantics. Every `TypedReducer` registration and its handler have **two `///` comment lines**, the first describing the handled action/condition, the second listing the state fields updated. Reducers remain pure and should generally return one `copyWith()`. Keep rule 007: a middleware operation invokes another middleware operation by dispatching its action, not calling the other handler directly. Framework-level navigation middleware's `call()` is a Redux interface method, not a feature-operation handler and does not have the same `Future<void>` signature.
+**FLUTTER-015 — Typed middleware and reducer handlers (MUST).**
+
+- The feature middleware handles each action in its own private method, `_operation(Store<AppState> store, XxxAction action)`. That method calls the injected use case and processes the result, dispatching the success or fail action. There are no separate handler classes.
+- Asynchronous methods return `Future<void>`. Synchronous ones return `void`, never a pointless `async`.
+- These methods take the typed action and the Store, never arbitrary business parameters or `BuildContext`.
+- Method names remove the `Action` suffix and lowercase the first letter.
+- Each feature reducer uses a typed `FeatureState _operationReducer(FeatureState state, XxxAction action)` function registered through `TypedReducer`/`combineReducers`.
+- Every `TypedReducer` registration and its handler have **two `///` comment lines**: the first describes the handled action/condition, the second lists the state fields updated.
+- Reducers remain pure and should generally return one `copyWith()`.
+- One middleware operation reaches another only by dispatching its action (FLUTTER-009).
+- A navigation middleware's `call()` is a Redux interface method, not a feature-operation handler, and does not take the handler signature.
 
 ```dart
-Future<void> _getUsers(Store store, GetUsersAction action) async {
-  await getUsers.execute(store, action); // Delegates to operation handler.
+Future<void> _getUsers(Store<AppState> store, GetUsersAction action) async {
+  final Either<Failure, List<UserEntity>> result = await getUsers.execute(
+    const NoParams(),
+  );
+  result.fold(
+    (Failure failure) => store.dispatch(GetUsersFailAction(failure)),
+    (List<UserEntity> users) => store.dispatch(GetUsersSuccessAction(users)),
+  );
 }
 
 /// Handles a successful user request.
@@ -60,7 +76,7 @@ UserState _getUsersSuccessReducer(
 ) => state.copyWith(users: action.users);
 ```
 
-**FLUTTER-032 — Minimal async correctness safeguards (MUST).** Preserve existing typed request/success/fail actions and per-operation state. Prevent older request results from replacing a newer selected/page-specific result, reject duplicate pending writes when they would repeat a mutation, and clear private feature snapshots immediately when session authority is lost or switches. Guard acceptance and result dispatch at the smallest feature-owned middleware/reducer boundary with actual relevant identity/request information. Do not introduce generic request coordinators, generation counters, correlation-ID frameworks or global queues unless a concrete problem and added mechanism have separately been approved. A successful write remains completed even if a subsequent refresh fails.
+**FLUTTER-032 — Minimal async correctness safeguards (MUST).** Keep typed request/success/fail actions and per-operation state. Prevent older request results from replacing a newer selected/page-specific result, reject duplicate pending writes when they would repeat a mutation, and clear private feature snapshots immediately when session authority is lost or switches. Guard acceptance and result dispatch at the smallest feature-owned middleware/reducer boundary with actual relevant identity/request information. Do not introduce generic request coordinators, generation counters, correlation-ID frameworks or global queues unless a concrete problem and the added mechanism have been approved for the project. A successful write remains completed even if a subsequent refresh fails.
 
 ```text
 Request user 1 → Request user 2 → response user 2 → show user 2
@@ -77,7 +93,7 @@ AppState appReducer(AppState state, dynamic action) {
 }
 ```
 
-**FLUTTER-035 — Per-operation status authority (MUST).** A feature's single Redux state owns each independently observable async operation's status and necessary result/error. Loading, successful completion and failure transitions are driven by that operation's request/success/fail actions and reducer. Do not combine independent operations into a single global `isBusy` that blocks unrelated work; do not duplicate authoritative request status in widget-local booleans. A new form must not inherit stale status from a previous unrelated submission; reset lifecycle status at its actual owning boundary when required. Transient input drafts and focus may remain widget-local.
+**FLUTTER-035 — Per-operation status authority (MUST).** A feature's single Redux state owns each independently observable async operation's status and necessary result/error. Loading, successful completion and failure transitions are driven by that operation's request/success/fail actions and reducer. Do not combine independent operations into a single global `isBusy` that blocks unrelated work; do not duplicate authoritative request status in widget-local booleans. A new form must not inherit stale status from a previous unrelated submission; reset lifecycle status at its actual owning boundary when required. Transient input drafts and focus may remain widget-local. When an unexpected error interrupts an operation, the middleware dispatches that operation's fail action with the central unexpected-error `Failure`, logs the error and rethrows. No operation stays loading.
 
 ```dart
 UserState(
@@ -86,7 +102,7 @@ UserState(
 )
 ```
 
-**FLUTTER-036 — Focused ViewModels (MUST).** A Redux-connected widget owns a dedicated typed ViewModel that exposes only the selected, presentation-ready values and typed dispatch callbacks needed by that widget. Use approved feature selectors to read/derive state; do not expose `Store<AppState>`, full `AppState` or raw feature state objects as a shortcut. Keep independently connected children responsible for their own ViewModels; pure children receive props and callbacks.
+**FLUTTER-036 — Focused ViewModels (MUST).** A Redux-connected widget owns a dedicated typed ViewModel that exposes only the selected, presentation-ready values and typed dispatch callbacks needed by that widget. Use feature selectors to read/derive state; do not expose `Store<AppState>`, full `AppState` or raw feature state objects as a shortcut. Keep independently connected children responsible for their own ViewModels; pure children receive props and callbacks.
 
 ```dart
 ProfileViewModel(
@@ -96,7 +112,7 @@ ProfileViewModel(
 )
 ```
 
-**FLUTTER-037 — Feature-owned logout invalidation (MUST).** The session/logout action reaches all applicable feature reducers in the same Redux dispatch. Every feature that owns private, user-scoped state clears its own private snapshots and relevant operation state immediately; the root reducer remains composition-only. Do not defer private-data cleanup to successive middleware-dispatched `ClearFeatureAction` operations or reset unrelated public/application preferences merely because a session changes. Middleware rejects stale requests/results from the former session as required by the previously approved async-safety rule.
+**FLUTTER-037 — Feature-owned logout invalidation (MUST).** The session/logout action reaches all applicable feature reducers in the same Redux dispatch. Every feature that owns private, user-scoped state clears its own private snapshots and relevant operation state immediately; the root reducer remains composition-only. Do not defer private-data cleanup to successive middleware-dispatched `ClearFeatureAction` operations or reset unrelated public/application preferences merely because a session changes. Middleware rejects stale requests/results from the former session (FLUTTER-032).
 
 ```dart
 ChatState chatReducer(ChatState state, dynamic action) {
@@ -107,7 +123,7 @@ ChatState chatReducer(ChatState state, dynamic action) {
 }
 ```
 
-**FLUTTER-054 — Equatable for domain and presentation value types (MUST).** Domain entities, domain value objects, Redux states and presentation ViewModels use `Equatable` for meaningful value-based equality. Include every equality-relevant value in `props`; exclude ViewModel callback/function fields from `props` because callback identity is not display-value equality. This extends the already approved immutable Redux-state `Equatable` contract without introducing a different value-equality code generator. Respect nullable fields with `List<Object?>` where necessary; never use equality to hide mutable state.
+**FLUTTER-054 — Equatable for domain and presentation value types (MUST).** Domain entities, domain value objects, Redux states and presentation ViewModels use `Equatable` for meaningful value-based equality. Include every equality-relevant value in `props`; exclude ViewModel callback/function fields from `props` because callback identity is not display-value equality. Do not introduce a different value-equality code generator. Respect nullable fields with `List<Object?>` where necessary; never use equality to hide mutable state.
 
 ```dart
 /// A user identified by a stable identifier.
@@ -124,7 +140,7 @@ class UserEntity extends Equatable {
 }
 ```
 
-**FLUTTER-058 — Action forwarding (MUST).** A Redux middleware dispatch path forwards each **accepted** action with `next(action)` **exactly once and before side effects**. An action rejected by a valid operation guard (for example an already-pending duplicate write) must neither forward nor perform side effects. Actions not handled by that middleware pass through via `next(action)`. The Redux interface `call()` remains responsible for forwarding and for dispatching the approved typed private operation handlers; do not make handlers call `next` again or forward after launching asynchronous work. This ensures reducers see the accepted request/loading transition before its async operation starts. Keep guards minimal and consistent with Decisions 030 and 033.
+**FLUTTER-058 — Action forwarding (MUST).** A Redux middleware dispatch path forwards each **accepted** action with `next(action)` **exactly once and before side effects**. An action rejected by a valid operation guard (for example an already-pending duplicate write) must neither forward nor perform side effects. Actions not handled by that middleware pass through via `next(action)`. The Redux interface `call()` remains responsible for forwarding and for dispatching the typed private operation handlers; do not make handlers call `next` again or forward after launching asynchronous work. This ensures reducers see the accepted request/loading transition before its async operation starts. Keep guards minimal and consistent with FLUTTER-032 and FLUTTER-035.
 
 ```dart
 @override
@@ -134,14 +150,14 @@ dynamic call(Store<AppState> store, dynamic action, NextDispatcher next) {
       return; // Rejected: no forward, no write.
     }
     final dynamic result = next(action); // Exactly once, before effects.
-    saveUser.execute(store, action); // Injected operation handler, async.
+    _saveUser(store, action); // Calls the use case, processes the result.
     return result;
   }
   return next(action); // Unhandled action still forwarded once.
 }
 ```
 
-**FLUTTER-062 — Mandatory Store-only ViewModel factory (MUST).** Every independently Redux-connected widget's typed immutable ViewModel exposes `factory <Widget>ViewModel.fromStore(Store<AppState> store)` as its canonical Redux converter. The factory reads state through approved feature selectors and creates only its widget's needed typed dispatch callbacks. It accepts the Store as its **only argument**; do not introduce additional route IDs, local widget inputs or direct use cases/repositories into this signature. Route identity and in-page inputs are owned at their appropriate navigation/feature or widget boundary, without inventing parallel state or leaking full Redux state. Plain presentational widgets that do not connect to Redux do not require a ViewModel or factory. Preserve the previously approved constructor-fields-before-constructors order and `Equatable` equality excluding callbacks.
+**FLUTTER-062 — Mandatory Store-only ViewModel factory (MUST).** Every independently Redux-connected widget's typed immutable ViewModel exposes `factory <Widget>ViewModel.fromStore(Store<AppState> store)` as its canonical Redux converter. The factory reads state through feature selectors and creates only its widget's needed typed dispatch callbacks. It accepts the Store as its **only argument**; do not introduce additional route IDs, local widget inputs or direct use cases/repositories into this signature. Route identity and in-page inputs are owned at their appropriate navigation/feature or widget boundary, without inventing parallel state or leaking full Redux state. Plain presentational widgets that do not connect to Redux do not require a ViewModel or factory. Follow DART-002 member order and exclude callbacks from `Equatable` equality (FLUTTER-054).
 
 ```dart
 /// Immutable presentation values for the profile widget.
@@ -167,14 +183,14 @@ class ProfileViewModel extends Equatable {
 }
 ```
 
-**FLUTTER-066 — Route inputs synchronize through the owning Redux action (MUST).** A canonical GoRouter destination's parameters that affect Redux-owned data, selection or presentation are validated and synchronized through the owning feature's typed Redux action before its connected ViewModel reads them through selectors. Do not pass an additional route ID or query parameter to the approved `ViewModel.fromStore(Store<AppState>)` factory, and do not create an alternate globally mutable route context service. Inputs used only by pure presentational widgets may remain widget arguments or local UI state. Route changes must update selection and protect against late results for the previous resource, consistent with Decisions 030 and 031; navigation and state synchronization must not create redundant fetches on rebuild.
+**FLUTTER-066 — Route inputs synchronize through the owning Redux action (MUST).** A canonical GoRouter destination's parameters that affect Redux-owned data, selection or presentation are validated and synchronized through the owning feature's typed Redux action before its connected ViewModel reads them through selectors. Do not pass an additional route ID or query parameter to the `ViewModel.fromStore(Store<AppState>)` factory, and do not create an alternate globally mutable route context service. Inputs used only by pure presentational widgets may remain widget arguments or local UI state. Route changes must update selection and protect against late results for the previous resource, consistent with FLUTTER-032 and FLUTTER-033; navigation and state synchronization must not create redundant fetches on rebuild.
 
 ```text
 /users/42 → parse and validate id=42 → dispatch(SelectUserAction(42))
 → UserSelectors.selectedUserId(state) → ProfileViewModel.fromStore(store)
 ```
 
-**FLUTTER-072 — Equality-safe StoreConnector distinct optimization (MUST).** Use `StoreConnector(distinct: true)` when the immutable widget-specific ViewModel's `Equatable.props` covers every state-derived value that changes rendering **or callback behavior**. Callback function identity remains excluded from equality (Decision 052), but state values/IDs captured by callbacks must participate in props so distinct does not preserve semantically stale callbacks. When callback meaning can change without reflected equality, do **not** enable distinct until the contract is corrected; ordinary rebuilds are safer than stale dispatch behavior. Do not blanket-enable distinct on every connected widget, and do not require profiling as a prerequisite where the equality contract is already complete.
+**FLUTTER-072 — Equality-safe StoreConnector distinct optimization (MUST).** Use `StoreConnector(distinct: true)` when the immutable widget-specific ViewModel's `Equatable.props` covers every state-derived value that changes rendering **or callback behavior**. Callback function identity remains excluded from equality (FLUTTER-054), but state values/IDs captured by callbacks must participate in props so distinct does not preserve semantically stale callbacks. When callback meaning can change without reflected equality, do **not** enable distinct until the contract is corrected; ordinary rebuilds are safer than stale dispatch behavior. Do not blanket-enable distinct on every connected widget, and do not require profiling as a prerequisite where the equality contract is already complete.
 
 ```dart
 StoreConnector<AppState, ProfileViewModel>(
@@ -184,24 +200,17 @@ StoreConnector<AppState, ProfileViewModel>(
 )
 ```
 
-**FLUTTER-084 — Simple justified memoization (MUST; ADR 148).** Selectors remain observationally pure. Small, private memoizers for expensive derived values are allowed only with input-keyed, deterministic invalidation tied to immutable input identity/value. Do not memoize trivial reads or rely on global mutable application caches, TTL or ad hoc invalidation events. Keep one public static selectors class per feature. Prefer better normalization/derivation when memoization becomes complicated.
+**FLUTTER-084 — Simple justified memoization (MUST).** Selectors remain observationally pure. Small, private memoizers for expensive derived values are allowed only with input-keyed, deterministic invalidation tied to immutable input identity/value. Do not memoize trivial reads or rely on global mutable application caches, TTL or ad hoc invalidation events. Keep one public static selectors class per feature. Prefer better normalization/derivation when memoization becomes complicated.
 
 **FLUTTER-085 — Collection representation by need (MUST).** Use typed immutable lists by default where suitable; normalize by stable identity when relationships, frequent lookups or updates justify it. Do not maintain redundant authoritative representations.
 
-**FLUTTER-092 — Coordinating feature middleware (MUST; ADR 149).** Register **one Redux middleware per feature** that owns action routing, accepted-action guards and FLUTTER-058 next(action) forwarding exactly once. It coordinates multiple **typed operation-handler collaborators**, each using its injected operation-specific domain use case. These collaborators are internal feature handlers, not more Redux middleware and not substitutes for domain use cases. Register them in the feature GetIt module and inject into the middleware at composition; never perform sl<T>() lookups inside dispatch, handlers, use cases or repositories. Preserve FLUTTER-015 typed handler action signatures and Redux operation status semantics.
+**FLUTTER-092 — One middleware per feature (MUST).** Register **one Redux middleware per feature**. It owns action routing, accepted-action guards and FLUTTER-058 forwarding, and calls the feature's use cases directly (FLUTTER-015). Its use cases arrive through the constructor, registered in the feature GetIt module; never perform `sl<T>()` lookups inside dispatch, use cases or repositories.
 
 ```dart
 class UserMiddleware {
   UserMiddleware(this.getUsers, this.saveUser);
-  final GetUsersHandler getUsers;
-  final SaveUserHandler saveUser;
-  // call() forwards accepted actions once and delegates execution.
-}
-class GetUsersHandler {
-  GetUsersHandler(this.useCase);
-  final GetUsersUseCase useCase;
-  Future<void> execute(Store<AppState> store, GetUsersAction action) async {
-    // useCase.execute(...) and dispatch typed success/failure.
-  }
+  final GetUsersUseCase getUsers;
+  final SaveUserUseCase saveUser;
+  // call() forwards accepted actions once and runs the matching private method.
 }
 ```

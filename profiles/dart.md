@@ -2,6 +2,8 @@
 
 Apply to all authored Dart, in any application kind.
 
+Examples are abbreviated: they may omit imports, documentation comments and unrelated members. The rules still require them.
+
 **DART-001 — Explicit local types and final by default (MUST).** Declare local variables with an explicit Dart type. Use `final` for locals that are not reassigned; omit `final` only when reassignment is genuinely needed. Avoid `var` and inferred `final name = ...` for authored local declarations. Standard Dart formatting and existing lint constraints still apply. This is a local-variable policy; it does not demand redundant type annotations on unrelated contexts where Dart syntax already defines a type.
 
 ```dart
@@ -10,7 +12,7 @@ final List<UserEntity> users = <UserEntity>[];
 int retries = 0; // Reassigned in a retry loop.
 ```
 
-**DART-002 — Constructor fields first, then constructor, then behavior-grouped members (MUST).** Declare fields used or initialized by a constructor **before that constructor** so its dependencies and state are visible first. Keep other members and related methods grouped by cohesion, responsibility and behavior; do not impose an unrelated public-first/private-first ordering or scatter related methods just to match visibility. Avoid gratuitous member shuffling unrelated to a code change. Narrow framework/generated requirements may override this ordering only through an explicitly applicable contract.
+**DART-002 — Constructor fields first, then constructor, then behavior-grouped members (MUST).** Declare fields used or initialized by a constructor **before that constructor** so its dependencies and state are visible first. Keep other members and related methods grouped by cohesion, responsibility and behavior; do not impose an unrelated public-first/private-first ordering or scatter related methods just to match visibility. Avoid gratuitous member shuffling unrelated to a code change. Narrow framework/generated requirements may override this ordering only through a rule that says so.
 
 ```dart
 class UserService {
@@ -33,7 +35,7 @@ user.model.dart  → UserModel
 
 ```dart
 if (user == null) return;
-print(user.name);
+show(user.name);
 
 // Justified only when a lifecycle method initializes it before any read:
 late final StreamSubscription<int> subscription;
@@ -55,7 +57,7 @@ class UserEntity {
 }
 ```
 
-**DART-006 — Named parameters for larger calls and booleans (MUST).** Use named parameters whenever an authored Dart function or constructor has **more than two input parameters**, keeping meaningful required arguments explicit via `required`. All boolean arguments must be **named**, even when a method has only one or two inputs; avoid positional flags such as `updateUser(42, true)`. Existing framework callback signatures and language-required override interfaces retain their prescribed parameter shapes. Do not misuse optional positional arguments or create a wrapper object solely to circumvent this naming rule; use the approved Params class contract for domain use cases.
+**DART-006 — Named parameters for larger calls and booleans (MUST).** Use named parameters whenever an authored Dart function or constructor has **more than two input parameters**, keeping meaningful required arguments explicit via `required`. All boolean arguments must be **named**, even when a method has only one or two inputs; avoid positional flags such as `updateUser(42, true)`. Existing framework callback signatures and language-required override interfaces retain their prescribed parameter shapes. Do not misuse optional positional arguments or create a wrapper object solely to circumvent this naming rule; use the profile's Params contract for domain use cases.
 
 ```dart
 void updateUser(
@@ -102,7 +104,7 @@ enum SyncStatus {
 }
 ```
 
-**DART-010 — `getX()` names are allowed (MUST NOT ban).** Dart application code may use `getUser()`, `getSelectedUser()` or other `getX()` method names when clear for the codebase; do not ban `get`-prefixed methods or force `fetch`/`load` renaming. Normal API clarity, responsibility and naming consistency still apply. Getters remain appropriate for property-like synchronous access, and async methods must expose their `Future` types. Method names are not required to encode whether I/O happens.
+**DART-010 — `getX()` names are allowed (MUST).** Dart application code may use `getUser()`, `getSelectedUser()` or other `getX()` method names when clear for the codebase; reviewers and agents MUST NOT ban `get`-prefixed methods or force `fetch`/`load` renaming. Normal API clarity, responsibility and naming consistency still apply. Getters remain appropriate for property-like synchronous access, and async methods must expose their `Future` types. Method names are not required to encode whether I/O happens.
 
 ```dart
 Future<UserEntity> getUser(int id);

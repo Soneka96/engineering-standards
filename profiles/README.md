@@ -10,18 +10,16 @@
 
 **PROF-004 — No arbitrary framework conversions (MUST).** An agent must not introduce a new application architecture or switch a framework, state solution, or layering standard without approved architecture changes. Shared profiles must be detailed enough to guide actual implementation; placeholder guidance is not considered migration-ready.
 
-## Initial profiles
+## Profiles
 
-These are in different stages of review; do not assume any is ready for automated migration:
+- [Dart + Flutter application](flutter.md): mobile, web and desktop Flutter apps.
+- [Shared Dart conventions](dart.md): all Dart code.
+- [TypeScript web profiles](typescript-web.md): React applications and content sites.
+- [TypeScript backend](typescript-backend.md).
+- [Java + NeoForge mod](java-neoforge.md).
+- [C# / ASP.NET Core](dotnet-aspnetcore.md).
+- [C++ / native integration](cpp-native.md): separate host/runtime profile.
 
-- [Dart + Flutter application](flutter.md): **Redux/GetIt architecture and decisions 003–089 approved**; modular profile, pending final example audit and consumer pilot. Applies to mobile/web/desktop Flutter apps.
-- [Shared Dart conventions](dart.md): apply to all Dart code.
-- Dart backend: **to be specified** when a real backend target is reviewed.
-- [TypeScript web profiles](typescript-web.md): React/application and content-site architecture decisions approved through 105; [TypeScript backend](typescript-backend.md) decisions 106–117 approved, runtime pilot pending.
-- [Java + NeoForge mod](java-neoforge.md): decisions 128–137 approved, feature-first Clean Architecture; runtime pilot pending.
-- [C# / ASP.NET Core](dotnet-aspnetcore.md): decisions 118–127 approved; implementation pilot pending.
-- [C++ / native integration](cpp-native.md): provisional, separate host/runtime profile.
+A stack with no profile here, such as a Dart backend, has no shared architecture yet; its profile is written when a real target is reviewed.
 
-Language-wide style rules, where needed, will be separated from these application profiles during consolidation. Do not treat different profiles as contradictory merely because their application kinds differ.
-
-See [Decision 0002](../decisions/0002-shared-stack-specific-architecture.md) and [Decision 0003](../decisions/0003-flutter-redux-fleetqr.md).
+Language-wide style rules live apart from application profiles. Different profiles are not contradictory merely because their application kinds differ.

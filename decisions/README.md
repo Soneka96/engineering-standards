@@ -43,3 +43,23 @@ Accepted ADRs:
 - [0148–0157: Approved cross-stack audit corrections](0148-0157-cross-stack-corrections.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
+
+- [0158: Direct middleware, unsilenced checks and required layers](0158-middleware-checks-and-layers.md)
+- [Rule to decision map](rule-map.md)
+
+## Profile status (2026-12-23)
+
+| Profile | Status |
+|---|---|
+| Flutter | Decisions 003–089 approved; final example review and consumer pilot pending. |
+| TypeScript React | Decisions 090–105 approved; pilot and detailed consistency audit pending. |
+| TypeScript content sites | Detailed architecture not written yet. |
+| TypeScript backend | Decisions 106–117 approved; runtime pilot pending. |
+| C# / ASP.NET Core | Decisions 118–127 approved; pilot pending. |
+| Java / NeoForge | Decisions 128–137 approved; runtime pilot pending. |
+| C++ / native | Decisions 138–147 accepted. |
+| Dart backend | Not specified. |
+| Commit hooks | Contract approved; runner, installer, adapters and tests not implemented. |
+
+No profile is verified as ready for automated migration.
+

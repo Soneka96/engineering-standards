@@ -14,7 +14,8 @@ If a conflict remains, do not guess a winner: document it and obtain maintainer 
 
 - **MUST**: required within the standard's stated scope.
 - Every shared rule is **MUST**. A project deviates only through a written, approved exception (see Exceptions).
-- Stable IDs use `ENG-`, `ARCH-`, `GIT-`, `IMP-`, and `TEST-` prefixes.
+- Stable IDs are a document's prefix plus a number, such as `ENG-001` or `FLUTTER-015`.
+- Rule files follow [Writing rules](workflows/writing-rules.md); history goes in `decisions/`.
 
 ## Exceptions
 
@@ -23,7 +24,7 @@ A consumer stores its exceptions at `ai/project/exceptions.md` or a linked local
 - Rule ID and exact changed behavior.
 - Why the default does not fit this project.
 - Affected code and environments.
-- Maintainer approval and date.
+- The maintainer's approval, quoted, and its date.
 - Revisit condition, if any.
 
 No blanket `ignore all` policy; exceptions must be specific.
