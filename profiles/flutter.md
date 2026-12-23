@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–051 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–055 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -407,10 +407,55 @@ List<UserEntity> users = <UserEntity>[]; // Loaded with no users.
 List<UserEntity>? cachedUsers;          // Null means cache not loaded.
 ```
 
+**FLUTTER-054 — Equatable for domain and presentation value types (MUST).** Domain entities, domain value objects, Redux states and presentation ViewModels use `Equatable` for meaningful value-based equality. Include every equality-relevant value in `props`; exclude ViewModel callback/function fields from `props` because callback identity is not display-value equality. This extends the already approved immutable Redux-state `Equatable` contract without introducing a different value-equality code generator. Respect nullable fields with `List<Object?>` where necessary; never use equality to hide mutable state.
+
+```dart
+/// A user identified by a stable identifier.
+class UserEntity extends Equatable {
+  /// The identifier for this user.
+  final int id;
+
+  /// Creates a user with [id].
+  const UserEntity(this.id);
+
+  /// The values used for equality.
+  @override
+  List<Object> get props => <Object>[id];
+}
+```
+
+**FLUTTER-055 — Central injected ILoggerService for production diagnostics (MUST).** Application and Flutter-feature logging uses one canonical `ILoggerService` interface and its configured concrete logger. Inject it into middleware, repositories, use cases and other business collaborators as appropriate; widgets may access the explicitly approved UI-only logger via limited GetIt lookup. Do not retain `print()`, `debugPrint()` or competing loggers in application-owned production diagnostics. Use appropriate log levels, and keep messages/exception context bounded and free of private tokens, user identifiers and sensitive payloads. Runtime-specific framework logging performed by third-party packages is not rewritten solely for this policy.
+
+```dart
+logger.info('User list loaded');
+logger.error('User request failed', error);
+```
+
+**FLUTTER-056 — Document each enum value (MUST).** Every authored enum case has its own meaningful one-line `///` comment explaining what that value represents, even for simple values; the enum itself is separately documented under the approved public-declaration documentation rule. The documentation policy does not require adding meaningless `none` cases: follow the earlier rule to represent absence only when real.
+
+```dart
+/// Current synchronization lifecycle.
+enum SyncStatus {
+  /// No synchronization has started.
+  idle,
+
+  /// Synchronization finished successfully.
+  synced,
+}
+```
+
+**FLUTTER-057 — Central JSON fixtures by feature (MUST).** Authored reusable JSON test fixtures live under `test/files/<feature>/`, rather than in test-adjacent fixture directories. Tests that require a fixture load it through a single reusable test-only reader, with deterministic inputs and no dependency on live services. Meaningfully distinct JSON data may be inlined in a test when a file adds no value; this exception does not authorize parallel fixture-file directory conventions. Do not create large fixture libraries speculatively: add a file when the test genuinely needs representative payload data.
+
+```text
+test/files/user/user_success.json
+test/files/chat/chat_history.json
+test/files/files_reader.dart
+```
+
 ## Review still required before broad adoption
 
 FleetQR, TEKT, Flutter Starter and another codebase contain additional presentation, source-layout, test and UI details to reconcile. Screens/widgets (without mandatory sections), common source suffixes, test grouping and meaningful type assertions are now settled; other rules must be reviewed before adoption.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as fixture storage, framework setup and test-scope edge cases) remain under review; the middleware routing and handler structure are approved.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as framework setup and test-scope edge cases) remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.
