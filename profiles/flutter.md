@@ -699,13 +699,15 @@ abstract class INavigatorService {
 Text(AppLocalizations.of(context)!.deleteUserConfirmation(user.name))
 ```
 
-**FLUTTER-080 — Central AppRoutes and GoRouter registration (MUST).** Keep one application-owned routing module with canonical `AppRoutes` route identities/paths, central GoRouter registration and centralized `AppRouteAccess` policy. Do not scatter registered GoRoute definitions or path constants throughout individual feature modules, and do not duplicate route access checks inside feature widgets. Feature screens and route-aware input actions remain feature-owned; root routing composes each destination's screen factory, verified guards, fallback behavior, parameter parsing/encoding and required shell behavior. This specializes the already-approved route identity and access policy rules; applications may organize multiple cohesive files inside the central app routing module but must preserve a single authoritative registration graph.
+**FLUTTER-080 — Central routing ownership with per-feature route files (MUST).** Keep one application-owned `app/routing/` module with canonical `AppRoutes` route identities/paths, centralized `AppRouteAccess` policy and one root GoRouter registration/composition graph. **Route definitions may be split into one file per feature inside the central routing folder**, such as `user_routes.dart` and `chat_routes.dart`; the root `app_router.dart` composes those lists. This is organizational separation, not independent per-feature routing systems: do not scatter GoRoute registrations, duplicate path constants or route access policies under feature code. Screens and feature-owned route-input actions remain in their corresponding business features; routing files reference their screens and compose guards, shells and parameter parsing/encoding. Avoid placeholder route files when a feature has no navigable destinations.
 
 ```text
 app/routing/
-  app_routes.dart        # Canonical paths and names
-  app_router.dart        # One GoRouter registration graph
-  app_route_access.dart  # Centralized access policy
+  app_routes.dart        # Canonical paths and route names
+  app_route_access.dart  # Central policy for all destinations
+  app_router.dart        # Composes one GoRouter graph
+  user_routes.dart       # User page route definitions
+  chat_routes.dart       # Chat page route definitions
 ```
 
 **FLUTTER-081 — Platform-native strings with synchronized locale coverage (MUST).** Flutter-rendered text continues to use generated ARB localization, while Android/iOS OS-facing permission, notification, entitlement and similar native-resource strings use the platform's supported localization files (`strings.xml`, `InfoPlist.strings`, `Localizable.strings` as applicable). For the locale set supported by each shipped platform, maintain corresponding native localizations whenever that platform presents those strings, and verify updates to existing/native keys across supported locales alongside ARB changes where applicable. Do not attempt to replace OS-required native resources with ARB-only strings. Keep technical identifiers out of translated display text.

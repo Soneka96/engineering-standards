@@ -13,7 +13,7 @@ All text that forms a complete translated utterance, punctuation, interpolation 
 
 ## 078 — Centralized AppRoutes and GoRouter registration (option A)
 
-One central application routing module owns canonical route paths/names, registered GoRouter destinations and the already-approved central AppRouteAccess policy. Feature screens remain feature-owned, but feature modules do not independently register route definitions or duplicate canonical paths.
+One central application `app/routing/` module owns canonical route paths/names, registered GoRouter destinations and the already-approved central AppRouteAccess policy. **Within this routing folder, use separate route-definition files by feature where useful**, such as `user_routes.dart` and `chat_routes.dart`, assembled into one authoritative GoRouter graph by `app_router.dart`. The per-feature files are centrally located; feature business modules do not independently register routes or duplicate canonical paths. Feature screens remain owned by their business features.
 
 ## 079 — Native platform resources with synchronized supported locales (option A)
 
