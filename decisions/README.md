@@ -32,4 +32,6 @@ Accepted ADRs:
 
 - [0104–0105: TypeScript frontend resolution and middleware boundary](0104-0105-typescript-frontend-resolution.md)
 
+- [0106–0117: TypeScript backend — reconciled against FleetQR and Elite Jet](0106-0117-typescript-backend.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
