@@ -12,14 +12,14 @@
 
 ## Initial profiles
 
-These are **provisional, incomplete** profiles pending dedicated conflict review. They do not yet constitute final contracts for automatic migration:
+These are in different stages of review; do not assume any is ready for automated migration:
 
-- [Dart + Flutter application](flutter.md), applicable to all adopted Flutter apps irrespective of target mobile/web/desktop. Platform-specific behavior is an extension.
+- [Dart + Flutter application](flutter.md): **Redux/GetIt architecture approved** based on FleetQR; detailed rules still being reconciled with TEKT and Flutter Starter. Applies to mobile/web/desktop Flutter apps.
 - Dart backend: **to be specified** when a real backend target is reviewed.
 - [TypeScript web](typescript-web.md): currently mixes React and backend; must be split into **TypeScript + React frontend** and **TypeScript backend** architecture before broad adoption.
-- [Java + NeoForge mod](java-neoforge.md).
-- [C# / native integration](dotnet-native.md): must be refined for the specific host/runtime kind.
+- [Java + NeoForge mod](java-neoforge.md): provisional.
+- [C# / native integration](dotnet-native.md): provisional; refine by host/runtime kind.
 
 Language-wide style rules, where needed, will be separated from these application profiles during consolidation. Do not treat different profiles as contradictory merely because their application kinds differ.
 
-See [Decision 0002](../decisions/0002-shared-stack-specific-architecture.md).
+See [Decision 0002](../decisions/0002-shared-stack-specific-architecture.md) and [Decision 0003](../decisions/0003-flutter-redux-fleetqr.md).
