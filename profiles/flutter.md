@@ -304,12 +304,12 @@ dart run import_sorter:main --no-comments
 dart format .
 ```
 
-**FLUTTER-045 — Group class members by responsibility and behavior (MUST).** Keep constructors, fields and related methods organized by actual cohesion and the class's responsibility; do not prescribe a rigid public-properties → constructors → private-properties → methods order or constructors-first order for all classes. Preserve clarity and avoid gratuitous member shuffling unrelated to a code change. If a framework, generated type or approved class-specific convention requires an exact order, follow that narrower contract.
+**FLUTTER-045 — Constructor fields first, then constructor, then behavior-grouped members (MUST).** Declare fields used or initialized by a constructor **before that constructor** so its dependencies and state are visible first. Keep other members and related methods grouped by cohesion, responsibility and behavior; do not impose an unrelated public-first/private-first ordering or scatter related methods just to match visibility. Avoid gratuitous member shuffling unrelated to a code change. Narrow framework/generated requirements may override this ordering only through an explicitly applicable contract.
 
 ```dart
 class UserService {
-  UserService(this.repository);
   final IUserRepository repository;
+  UserService(this.repository);
 
   Future<UserEntity> fetch(int id) => repository.fetch(id);
   void _validateId(int id) { /* validation */ }

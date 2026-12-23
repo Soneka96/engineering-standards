@@ -17,7 +17,16 @@ Use the canonical import-sorting tool as authority, rather than imposing a separ
 
 ## 043 — Group class members by responsibility/behavior (option C)
 
-Arrange class members so related data and methods are cohesive and readable. No rigid visibility-first/constructor-first universal requirement. Narrow framework-specific constraints still apply if separately approved.
+**Constructor fields must appear before the constructor** that uses or initializes them. Arrange remaining class members so related data and methods are cohesive and readable; do not require a separate visibility-first ordering. Narrow framework-specific constraints still apply if separately approved.
+
+```dart
+class UserService {
+  final IUserRepository repository;
+  UserService(this.repository);
+
+  Future<UserEntity> fetch(int id) => repository.fetch(id);
+}
+```
 
 ## Consequences
 
