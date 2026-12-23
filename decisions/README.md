@@ -17,5 +17,6 @@ Accepted ADRs:
 - [0036–0039: Flutter test naming, meaningful scope, setup and widget contracts](0036-0039-flutter-testing-conventions.md)
 - [0040–0043: Flutter DTOs, enums, imports and class members](0040-0043-flutter-dto-enums-imports-members.md)
 - [0044–0047: Flutter file classes, null safety, docs and parameter signatures](0044-0047-flutter-file-null-docs-parameters.md)
+- [0048–0051: Flutter exceptions, async flow, const and collection contracts](0048-0051-flutter-errors-async-const-collections.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.

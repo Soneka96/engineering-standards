@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–047 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–051 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -360,6 +360,51 @@ void updateUser(
 }) {}
 
 updateUser(42, name: 'Ana', notify: true);
+```
+
+**FLUTTER-050 — Typed exception handling with an explicit boundary fallback (MUST).** Catch known, recoverable runtime/transport exceptions by type at the layer authorized to translate them into a central `Failure` when appropriate. Do not blanket-convert unknown errors into `Left(UnknownFailure())`; an unexpected implementation bug remains exceptional. A broad `catch (error, stackTrace)` may be used at a genuine application boundary to log bounded, non-sensitive diagnostic context and `rethrow` while preserving the original stack. Handle asynchronous errors; do not silently swallow exceptions or use `throw error` when `rethrow` is possible. This refines, rather than replaces, decisions 025 and 029.
+
+```dart
+try {
+  return await remote.fetchUser();
+} on DioException catch (error) {
+  return Left(NetworkFailure());
+} catch (error, stackTrace) {
+  logger.error(error, stackTrace);
+  rethrow;
+}
+```
+
+**FLUTTER-051 — Clear asynchronous control flow (MUST).** Prefer `async`/`await` for operations with sequential asynchronous steps, error handling or resource lifecycles. Do not mark a forwarding method `async` when it simply returns an existing `Future` and needs no `await`; prefer direct Future return in that case. Use `Future<void>` for asynchronous no-result work, and reserve `Completer` for genuine callback-to-Future bridging or another justified need. `.then()` and Future combinators remain valid when they express actual composition more clearly than imperative await; avoid needless nested chains.
+
+```dart
+Future<UserEntity> load() async {
+  final UserEntity user = await fetch();
+  return user;
+}
+
+Future<UserEntity> forward() => fetch();
+```
+
+**FLUTTER-052 — Const whenever eligible (MUST).** Mark authored constructors `const` whenever Dart permits an immutable construction contract, and use `const` for eligible widget/value instantiation sites (including const collections where appropriate). Do not manufacture artificial immutability or change lifecycle ownership just to force a constructor to be const; respect framework-managed mutable state. Prefer analyzer/lint enforcement for mechanical const opportunities when available.
+
+```dart
+class UserBadge extends StatelessWidget {
+  /// Creates the user badge.
+  const UserBadge({super.key});
+
+  // Other documented public members as applicable.
+}
+
+// Where a widget instance is stable:
+const UserBadge();
+```
+
+**FLUTTER-053 — Empty versus absent collections (MUST).** A successfully evaluated collection result with zero elements returns an appropriately typed empty collection, not `null`. A nullable collection is permitted only when `null` communicates a materially different state such as not loaded, unavailable or not provided, and the contract documents that distinction. Do not make `null` and `[]` interchangeable. Maintain the separately approved Redux operation status as the authority for loading/error lifecycle when that operation is Redux-backed.
+
+```dart
+List<UserEntity> users = <UserEntity>[]; // Loaded with no users.
+List<UserEntity>? cachedUsers;          // Null means cache not loaded.
 ```
 
 ## Review still required before broad adoption
