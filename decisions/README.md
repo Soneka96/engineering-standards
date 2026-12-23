@@ -36,4 +36,6 @@ Accepted ADRs:
 
 - [0118–0127: C# ASP.NET Core conventions and automatic verification](0118-0127-dotnet-aspnetcore.md)
 
+- [0128–0137: Java / NeoForge feature-first architecture and verification](0128-0137-java-neoforge.md)
+
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
