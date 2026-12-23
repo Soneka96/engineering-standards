@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–019 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–023 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -112,10 +112,48 @@ expect(viewModel.isEnabled, true); // No redundant isA<bool>().
 // expect(json['enabled'], isA<bool>());
 ```
 
+**FLUTTER-022 — Mocktail test doubles (MUST).** Use `mocktail` for collaborator mocks in Flutter unit and widget tests. Declare explicit `Mock` implementations for meaningful dependency seams; use `Fake` implementations where Mocktail requires typed fallback values via `registerFallbackValue`. Do not create manual stub implementations simply as an alternative mocking framework, and do not mock the subject under test. Avoid speculative mocks and unnecessary interaction assertions. Deterministic fixtures and real/simple value objects do not require mocking.
+
+```dart
+class MockUserRepository extends Mock implements IUserRepository {}
+class FakeUserParams extends Fake implements UserParams {}
+```
+
+**FLUTTER-023 — Stable widget keys for interaction (MUST).** Give every authored interactive UI element a stable, meaningful `Key`: actions such as buttons, inputs, toggles, selectable list items, and interactive controls. Use predictable kebab-case `ValueKey` / `Key` identifiers (with stable item identity where repeated). Also key non-interactive containers when tests need to target their specific appearance or geometry. Do not assign arbitrary index-based keys for reordered lists or require keys on purely decorative UI. Keys support tests and identity, but do not replace Flutter semantics and accessible labels.
+
+```dart
+ElevatedButton(
+  key: const Key('save-user'),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+**FLUTTER-024 — Dependency injection by responsibility (MUST).** Register dependencies with GetIt at application/feature composition boundaries. Business logic, middleware, repositories, use cases and state collaborators receive dependencies explicitly (constructor injection); they do not call the service locator inside their operations. A widget may resolve an approved, stateless UI/lifecycle support service (for example a logger or formatting adapter) with `sl<T>()` at its owning use site. Widgets and ViewModels MUST NOT resolve repositories, use cases, HTTP clients or other data-access dependencies directly. Do not use a widget's GetIt exemption to bypass Redux side-effect ownership.
+
+```dart
+class UserMiddleware {
+  UserMiddleware(this.getUsersUseCase);
+  final GetUsersUseCase getUsersUseCase;
+}
+
+// Allowed in a widget for a UI-owned helper only:
+final ILoggerService logger = sl<ILoggerService>();
+```
+
+**FLUTTER-025 — Source-mirrored unit tests, separate integrations (MUST).** Dart unit tests mirror the path and responsibility of the production subject under `test/`, using `_test.dart` on the source's basename; existing explicit filename suffixes are retained. Runtime integration, multi-layer and true end-to-end flows live in their own clearly named `integration_test/` suite or integration-specific locations and are not disguised as unit tests for an individual class. These suites may test cross-boundary behavior but must still use isolated data and respect the general verification rules.
+
+```text
+lib/features/user/domain/get_user.usecase.dart
+test/features/user/domain/get_user.usecase_test.dart
+
+integration_test/user_login_flow_test.dart
+```
+
 ## Review still required before broad adoption
 
 FleetQR, TEKT, Flutter Starter and another codebase contain additional presentation, source-layout, test and UI details to reconcile. Screens/widgets (without mandatory sections), common source suffixes, test grouping and meaningful type assertions are now settled; other rules must be reviewed before adoption.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as mocking, test keys and fixture policy) remain under review; the middleware routing and handler structure are approved.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as fixture policy and widget-test scope) remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.

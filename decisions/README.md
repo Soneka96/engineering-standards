@@ -10,5 +10,6 @@ Accepted ADRs:
 - [0008–0011: Flutter serialization, state copying, selectors and method contracts](0008-0011-flutter-serialization-state-and-methods.md)
 - [0012–0015: Flutter navigation, handlers, constants and tests](0012-0015-flutter-navigation-handlers-constants-testing.md)
 - [0016–0019: Flutter UI categories, naming and test structure](0016-0019-flutter-presentation-naming-and-test-structure.md)
+- [0020–0023: Flutter mocks, widget keys, DI and test placement](0020-0023-flutter-test-and-dependency-conventions.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
