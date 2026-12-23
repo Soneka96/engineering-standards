@@ -12,5 +12,6 @@ Accepted ADRs:
 - [0016–0019: Flutter UI categories, naming and test structure](0016-0019-flutter-presentation-naming-and-test-structure.md)
 - [0020–0023: Flutter mocks, widget keys, DI and test placement](0020-0023-flutter-test-and-dependency-conventions.md)
 - [0024–0027: Flutter datasources, failures, locals and use cases](0024-0027-flutter-data-domain-and-style.md)
+- [0028–0031: Flutter Params, central failures, async safeguards and routes](0028-0031-flutter-params-failures-async-and-routes.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.

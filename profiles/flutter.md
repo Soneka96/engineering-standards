@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–027 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–031 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -180,6 +180,37 @@ int retries = 0; // Reassigned in a retry loop.
 ```text
 GetUserUseCase.execute(params) → IUserRepository.getUser(id)
 UpdateUserUseCase.execute(params) → IUserRepository.updateUser(user)
+```
+
+**FLUTTER-030 — Dedicated Params for use cases (MUST).** Every use-case `execute()` operation receives a dedicated typed `<Operation>Params` object, even for an operation with one primitive argument. Params belong to the domain contract and must not expose Flutter or data/transport dependencies. A genuinely parameterless operation uses the shared established no-parameters contract rather than inventing arbitrary fake inputs. Reuse an existing semantically identical Params type only when it is truly the same operation contract, not simply because fields happen to match.
+
+```dart
+final GetUserParams params = GetUserParams(userId: 42);
+final Either<Failure, UserEntity> result = await getUser.execute(params);
+```
+
+**FLUTTER-031 — One central Failure hierarchy (MUST).** Expected failure types are defined and maintained in the application's single central domain-safe failure hierarchy under `core/errors/` (or its canonical equivalent). Use a common `Failure` base with meaningfully typed variants, including business-specific variants when justified. Do not scatter independent `Failure` class definitions across feature directories or duplicate equivalent failures. A feature can refer to an existing central failure type without owning a parallel class. The central hierarchy remains independent of Flutter widgets, transport DTOs, platform networking and repository implementations. This is a deliberate decision to centralize *failure type definitions*; where errors are detected, caught and translated remains with the responsible layer (Decision 025).
+
+```text
+core/errors/
+  failure.dart             # Failure base and canonical variants
+# Example variants: NetworkFailure, ValidationFailure, UserNotFoundFailure
+# features/user/domain/ imports the shared failure vocabulary
+```
+
+**FLUTTER-032 — Minimal async correctness safeguards (MUST).** Preserve existing typed request/success/fail actions and per-operation state. Prevent older request results from replacing a newer selected/page-specific result, reject duplicate pending writes when they would repeat a mutation, and clear private feature snapshots immediately when session authority is lost or switches. Guard acceptance and result dispatch at the smallest feature-owned middleware/reducer boundary with actual relevant identity/request information. Do not introduce generic request coordinators, generation counters, correlation-ID frameworks or global queues unless a concrete problem and added mechanism have separately been approved. A successful write remains completed even if a subsequent refresh fails.
+
+```text
+Request user 1 → Request user 2 → response user 2 → show user 2
+→ late response user 1 → ignore for current selection
+```
+
+**FLUTTER-033 — Routes for destinations, local state for in-page views (MUST).** Register a canonical GoRouter destination for each independently navigable page/screen. Use `NavigateToAction → NavigationMiddleware → NavigatorService` for page transitions, and preserve direct entry, refresh and browser Back/Forward on supported web targets. Use widget-local state or the appropriate feature Redux fields for transient or in-page tabs, filters and panels that are *not* distinct navigation destinations. Do not switch entire independent pages using only widget `setState` or Redux-selected-page flags, and do not invent routes for ordinary form controls or modals purely for consistency. Keep page identity in the route and any genuinely shared selection in the owning feature state without duplicate sources of truth.
+
+```text
+/users/42        # User details destination → registered route
+/users/42?tab=... # Optional in-page state when useful for deep links
+Expanded details panel → local widget state, no mandatory route
 ```
 
 ## Review still required before broad adoption
