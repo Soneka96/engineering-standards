@@ -14,6 +14,7 @@ If a conflict remains, do not guess a winner: document it and obtain maintainer 
 
 - **MUST**: required within the standard's stated scope.
 - Every shared rule is **MUST**. A project deviates only through a written, approved exception (see Exceptions).
+- Judgement words such as "prefer" and "relevant" are defined in ENG-012.
 - Stable IDs are a document's prefix plus a number, such as `ENG-001` or `FLUTTER-015`.
 - Rule files follow [Writing rules](workflows/writing-rules.md); history goes in `decisions/`.
 

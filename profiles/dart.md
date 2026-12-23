@@ -6,7 +6,7 @@ Examples are abbreviated: they may omit imports, documentation comments and unre
 
 **DART-001 — Explicit local types and final by default (MUST).**
 - Declare local variables with an explicit Dart type.
-- Use `final` for locals that are not reassigned; omit it only when reassignment is genuinely needed.
+- Use `final` for locals that are not reassigned; omit it only when reassignment is needed.
 - Avoid `var` and inferred `final name = ...` for authored local declarations.
 - Standard Dart formatting and existing lint constraints still apply.
 - This is a local-variable policy: it does not demand redundant type annotations where Dart syntax already defines a type.
@@ -21,7 +21,7 @@ int retries = 0; // Reassigned in a retry loop.
 - Declare fields used or initialized by a constructor before that constructor, so its dependencies and state are visible first.
 - Group other members and related methods by cohesion, responsibility and behavior.
 - Do not impose an unrelated public-first/private-first ordering or scatter related methods to match visibility.
-- Avoid gratuitous member shuffling unrelated to a code change.
+- Avoid member shuffling unrelated to a code change.
 - Narrow framework/generated requirements may override this order only through a rule that says so.
 
 ```dart
@@ -36,7 +36,7 @@ class UserService {
 
 **DART-003 — One authored production class per file, with narrow exceptions (MUST).**
 - A Dart production source file has one primary class.
-- An interface and its directly related implementation may share a file when genuinely cohesive and consistent with layer boundaries.
+- An interface and its directly related implementation may share a file when cohesive and consistent with layer boundaries.
 - Do not mix unrelated entities, models, use cases or repositories in one large file to avoid normal source suffixes.
 - Generated declarations retain their generated ownership.
 
@@ -101,7 +101,7 @@ updateUser(42, name: 'Ana', notify: true);
 - Prefer `async`/`await` for sequential asynchronous steps, error handling or resource lifecycles.
 - Do not mark a forwarding method `async` when it simply returns an existing `Future` and needs no `await`; return the Future directly.
 - Use `Future<void>` for asynchronous no-result work.
-- Reserve `Completer` for genuine callback-to-Future bridging or another justified need.
+- Reserve `Completer` for callback-to-Future bridging or another justified need.
 - `.then()` and Future combinators are valid when they express composition more clearly than imperative await; avoid needless nested chains.
 
 ```dart

@@ -2,6 +2,8 @@
 
 Applies to every rule file: shared standards under `principles/`, `architecture/`, `profiles/`, `workflows/` and `testing/`, and project rules that follow these standards.
 
+<!-- standards-requires: principles/engineering.md -->
+
 **RULE-001 — A rule states what to do now (MUST).** Write it in the present tense as an instruction about code or process. A reader who has never seen the discussion behind it must be able to follow it.
 
 **RULE-002 — No history in rule files (MUST).**
@@ -17,7 +19,7 @@ Applies to every rule file: shared standards under `principles/`, `architecture/
 **RULE-006 — Checkable wording (MUST).** A reviewer must be able to say whether code complies.
 
 - State one topic per ID; list several requirements as bullets.
-- When an exception exists, name the condition that permits it. "When appropriate", "generally" and "meaningful" alone do not name a condition.
+- When an exception exists, name the condition that permits it. "When appropriate", "generally" and "meaningful" alone do not name a condition. A word defined in ENG-012 does.
 - Say what to do instead of a prohibited pattern when the alternative is not obvious.
 
 **RULE-007 — Examples obey every rule (MUST).** Readers and AI agents copy examples. An example must comply with all applicable rules, or be marked as incorrect or abbreviated.

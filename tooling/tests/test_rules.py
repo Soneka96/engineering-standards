@@ -42,6 +42,14 @@ class RuleWritingTests(unittest.TestCase):
         ]
         self.assertEqual(found, [])
 
+    def test_rule_lines_stay_short(self):
+        found = []
+        for path in rule_files():
+            text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+            found += [f"{path.name}: {line[:60]}" for line in text.splitlines()
+                      if len(line.split()) > 60 and not line.startswith(("|", "<"))]
+        self.assertEqual(found, [])
+
     def test_headers_are_well_formed_and_unique(self):
         seen, problems = {}, []
         for path in rule_files():

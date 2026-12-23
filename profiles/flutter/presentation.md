@@ -28,7 +28,7 @@ ElevatedButton(
 **FLUTTER-061 — Theme-first styling with justified local styles (MUST).**
 - Use Flutter `ThemeData` and `TextTheme` as the primary design-system source for typography, color and component treatment.
 - Use `ThemeExtension` or centrally owned tokens where needed for app-specific semantics.
-- Local `TextStyle` or color overrides are allowed for genuine exceptional presentation requirements.
+- Local `TextStyle` or color overrides are allowed for exceptional presentation requirements.
 - A separate `TextStyles.*` library is not required.
 - Reuse theme values and `copyWith()` for small adjustments.
 - Avoid repeated arbitrary hardcoded styles across screens.
@@ -43,7 +43,7 @@ Text(
 
 **FLUTTER-064 — Extract widgets by cohesive responsibility (MUST).**
 - Use the `Screen` and `Widget` categories; there is no obligatory Section category.
-- Extract a named Widget when it owns substantial presentation composition, its own state/interaction (such as a form's draft/validation), an independent Redux connection or a genuinely reusable contract.
+- Extract a named Widget when it owns substantial presentation composition, its own state/interaction (such as a form's draft/validation), an independent Redux connection or a reusable contract.
 - Do not generate trivial wrappers for each label, padding element or visual row.
 - Keep related controllers, validation, focus and draft state together unless a child has an independent interaction responsibility.
 - Parent widgets pass only needed typed values/callbacks, not another widget's full ViewModel.
@@ -67,6 +67,6 @@ Text(AppLocalizations.of(context)!.profileTitle);
 // ProfileViewModel exposes state-derived name and onSave, not profileTitle.
 ```
 
-**FLUTTER-086 — Native components first (MUST).** Prefer Flutter components and theme configuration. Extract custom widgets for genuine reusable behavior or visual contracts, not blanket wrappers.
+**FLUTTER-086 — Native components first (MUST).** Prefer Flutter components and theme configuration. Extract custom widgets for reusable behavior or visual contracts, not blanket wrappers.
 
 **FLUTTER-087 — Responsive implementation by default (MUST).** Share screen behavior and adapt layout to constraints; separate platform layouts only when materially different requirements justify it.

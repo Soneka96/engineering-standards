@@ -4,7 +4,7 @@
 
 **FLUTTER-016 — Central constants and enums (MUST).**
 - Declare manually authored ordinary constants in one central `core/constants/constants.dart`, and enums in `core/constants/enums.dart`, not in feature-local files.
-- Genuinely cohesive structured configuration (such as route configuration and theme tokens) keeps its names and scope with its owning configuration; do not flatten routes or themes into unrelated constants.
+- Cohesive structured configuration (such as route configuration and theme tokens) keeps its names and scope with its owning configuration; do not flatten routes or themes into unrelated constants.
 - A capability owns its constants and enums only once extracted into a package.
 - Do not move generated code.
 - This convention applies to the Flutter stack; other stacks need their own decisions.
@@ -23,7 +23,7 @@
 **FLUTTER-043 — Enum absence only when meaningful (MUST).**
 - Keep Flutter enums in the central `core/constants/enums.dart`.
 - Do not insert `none`, `unknown` or another synthetic fallback as a mandatory first case.
-- Include an absent/unknown case only when the domain or integration contract can genuinely represent it.
+- Include an absent/unknown case only when the domain or integration contract can represent it.
 - Handle invalid external values explicitly; do not map them to a misleading state.
 
 ```dart

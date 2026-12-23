@@ -36,4 +36,4 @@
 
 See [shared TypeScript rules](typescript.md).
 
-**REACT-009 — One middleware, one use case per operation (MUST).** One registered feature middleware owns Redux action forwarding calls each use case directly and processes its result. Each business operation has its own typed use case. Each data-backed feature explicitly separates domain repository interface, data repository and actual source-specific datasources; no unused placeholders. No service-locator calls at execution time.
+**REACT-009 — One middleware, one use case per operation (MUST).** One registered feature middleware owns Redux action forwarding, calls each use case directly and processes its result. Each business operation has its own typed use case. Each data-backed feature explicitly separates domain repository interface, data repository and actual source-specific datasources; no unused placeholders. No service-locator calls at execution time.

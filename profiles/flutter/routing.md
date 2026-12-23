@@ -25,7 +25,7 @@ _navigationService.go(action.name);
 - Use widget-local state or the appropriate feature Redux fields for transient or in-page tabs, filters and panels that are not distinct destinations.
 - Do not switch entire independent pages with only widget `setState` or Redux-selected-page flags.
 - Do not invent routes for ordinary form controls or modals purely for consistency.
-- Keep page identity in the route and genuinely shared selection in feature state, without duplicate sources of truth.
+- Keep page identity in the route and shared selection in feature state, without duplicate sources of truth.
 
 ```text
 /users/42        # User details destination → registered route
@@ -52,7 +52,7 @@ Web history      → Back/Forward and refresh integration checks
 - Maintain a centrally auditable route-access policy covering each registered destination (for example `AppRouteAccess` alongside `AppRoutes`).
 - GoRouter redirect/guard composition checks verified Redux session/role/authority against that policy.
 - Do not scatter duplicate, inconsistent access decisions across route builders or widgets.
-- Distinguish anonymous, unverified, authenticated and role-restricted routes where the product genuinely requires those states, with deterministic denial/redirect and deep-link restoration.
+- Distinguish anonymous, unverified, authenticated and role-restricted routes where the product requires those states, with deterministic denial/redirect and deep-link restoration.
 - Feature-owned authentication/authorization state is authoritative for UI decisions.
 - Server-side resource authorization is still mandatory; router guards cannot replace it.
 - Keep the full-route contract tests (FLUTTER-065).

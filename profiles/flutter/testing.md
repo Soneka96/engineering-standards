@@ -87,7 +87,7 @@ group('Method getUser() behaves correctly', () {
 - Validate use-case outcomes through the operation's tests.
 - This rule controls whether a test exists; FLUTTER-025 controls where existing tests go.
 
-**FLUTTER-040 — Local test setup where genuinely shared (MUST).**
+**FLUTTER-040 — Local test setup where shared (MUST).**
 - Arrange minimal per-file mocks and fixtures before `main()` as appropriate.
 - Put `setUp()` in `main()` only for state/resources all groups need; put group-specific setup inside its `group()`.
 - Use `tearDown()`/`addTearDown()` for real resource cleanup.
@@ -119,7 +119,7 @@ verify(() => onSave()).called(1);
 - Tests load fixtures through one reusable test-only reader, with deterministic inputs and no live services.
 - Meaningfully distinct JSON may be inlined in a test when a file adds no value; this does not allow parallel fixture-directory conventions.
 - Do not create large fixture libraries speculatively.
-- Add a fixture file only when a test genuinely needs representative payload data.
+- Add a fixture file only when a test needs representative payload data.
 
 ```text
 test/files/user/user_success.json
@@ -148,7 +148,7 @@ ErrorWidget translations → verifies localized error presentation.
 - Test reducer action groups as complete meaningful transitions, with data, operation status, error and retained fields together in each scenario.
 - Include session invalidation, stale request protection and no-op identity when contractually relevant.
 - Do not directly test private middleware methods or framework combineReducers logic.
-- Cover relevant guard and failure branches, not gratuitous permutations.
+- Cover relevant guard and failure branches, not every permutation.
 
 ```text
 SaveUserAction is processed correctly by UserMiddleware:

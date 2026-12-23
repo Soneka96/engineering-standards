@@ -64,7 +64,7 @@ final ILoggerService logger = sl<ILoggerService>();
 - Each data-backed business operation has its own domain use-case class exposing `execute()`, even for initially thin CRUD.
 - The use case depends on repository *interfaces*, not data implementations.
 - The feature middleware invokes use cases, never repositories or datasources.
-- Group genuinely shared logic through domain collaborators, not one giant `UserUseCase` with unrelated methods.
+- Group shared logic through domain collaborators, not one giant `UserUseCase` with unrelated methods.
 - UI-only selections, navigation, reducers, formatters and other non-data-backed local operations need no use case.
 - This follows ARCH-011; Flutter adds its Params and data-layer contracts.
 
@@ -76,7 +76,7 @@ UpdateUserUseCase.execute(params) → IUserRepository.updateUser(user)
 **FLUTTER-030 — Dedicated Params for use cases (MUST).**
 - Every use-case `execute()` receives a dedicated typed `<Operation>Params` object, even for one primitive argument.
 - Params belong to the domain contract and expose no Flutter or data/transport dependencies.
-- A genuinely parameterless operation uses the application's single shared no-parameters type, not invented fake inputs.
+- A parameterless operation uses the application's single shared no-parameters type, not invented fake inputs.
 - Reuse a Params type only when it is truly the same operation contract, not merely because fields match.
 
 ```dart
@@ -134,6 +134,6 @@ void configureDependencies() {
 - Check existing project implementations and reusable internal packages before building or adopting a dependency.
 - Prefer SDK/existing capabilities.
 - Extract a reusable internal package when stable ownership and reuse justify it.
-- Prefer a mature maintained external package for genuinely complex commodity functionality (e.g. chat infrastructure) when appropriate.
+- Prefer a mature maintained external package for complex commodity functionality (e.g. chat infrastructure) when appropriate.
 - Assess license, maintenance, security and integration cost.
 - Do not copy private code without authorization.

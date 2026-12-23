@@ -55,7 +55,7 @@ public interface IUseCase<TRequest, TResponse>
 **DOTNET-005 — Declarative and resource-level authorization (MUST).**
 - HTTP endpoints declare authentication and authorization (e.g. `[Authorize]`, `[AllowAnonymous]`, policy/role requirements).
 - Prefer class-level `[Authorize]` when all endpoints are protected.
-- Make genuinely public endpoints explicit.
+- Make public endpoints explicit.
 - Take verified identity from trusted authentication claims.
 - Enforce resource/tenant-level authorization in the owning business workflow; an attribute alone is insufficient.
 - Preserve 401 vs 403 semantics without exposing that a confidential resource exists.
@@ -78,7 +78,7 @@ public interface IUseCase<TRequest, TResponse>
 **DOTNET-008 — Member section order (MUST).**
 - Order member sections: private fields → constructors → public properties → public methods → private methods.
 - Append new members at the end of their appropriate section (chronological); do not alphabetically resort or insert next to related members.
-- When editing a class, do not gratuitously reorder existing methods.
+- When editing a class, do not reorder existing methods without a reason.
 - Respect framework-required declarations and clearly documented specialized layouts (e.g. cache services).
 
 ```csharp

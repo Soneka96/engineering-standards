@@ -12,6 +12,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
 5. Record specific exceptions in `ai/project/exceptions.md` or local ADRs. Never delete conflicting rules silently.
 6. Run `python tooling/sync.py --repo PATH --check` and add it to CI before merging the adoption PR.
+7. Run `python tooling/check_docs.py --repo PATH` to check changelog shape (DOC-005, DOC-006).
 
 ## Running the synchronization tool
 
@@ -43,4 +44,4 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 
 ## Modular Flutter and commit hooks
 
-Select `profiles/flutter.md` once; its mandatory submodules resolve transitively. Select `workflows/commit-hooks.md` for its *documented contract*. Executable hook installation is not part of Markdown synchronization; it is assigned to a later Claude session. Adopt incrementally; record existing deviations and approved exceptions. Hook installation is explicit and pending tested executable distribution; Markdown sync alone does not install hooks.
+Select `profiles/flutter.md` once; its mandatory submodules resolve transitively. Select `workflows/commit-hooks.md` for its *documented contract*. Executable hook installation is not part of Markdown synchronization. Adopt incrementally; record existing deviations and approved exceptions. Markdown sync alone does not install hooks.

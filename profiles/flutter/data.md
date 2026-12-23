@@ -27,7 +27,7 @@ features/user/data/
 - Middleware folds success/failure into typed Redux success/fail actions.
 - Do not convert programming defects (invalid state invariants, implementation bugs) into a `Left` to make them disappear.
 - Let unexpected exceptions surface to an appropriate exception/logging boundary.
-- The repository boundary can translate genuinely recoverable transport exceptions into meaningful expected domain failures.
+- The repository boundary can translate recoverable transport exceptions into meaningful expected domain failures.
 - Failure types belong to domain/shared failure vocabulary; transport exception types do not leak into presentation.
 
 ```dart
@@ -68,7 +68,7 @@ CreateUserRequestDtoModel                 # Only if the create payload has
 **FLUTTER-050 — Typed exception handling with an explicit boundary fallback (MUST).**
 - Catch known, recoverable runtime/transport exceptions by type at the layer authorized to translate them into a central `Failure` when appropriate.
 - Do not blanket-convert unknown errors into `Left(UnknownFailure())`; an unexpected implementation bug stays exceptional.
-- A broad `catch (error, stackTrace)` may be used at a genuine application boundary to log bounded, non-sensitive context and `rethrow`, preserving the original stack.
+- A broad `catch (error, stackTrace)` may be used at an application boundary to log bounded, non-sensitive context and `rethrow`, preserving the original stack.
 - Handle asynchronous errors.
 - Do not silently swallow exceptions or use `throw error` when `rethrow` is possible.
 

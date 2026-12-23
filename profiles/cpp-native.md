@@ -17,7 +17,7 @@ This is the general native host/adapter profile; adapt platform-specific mechani
 **CPP-002 — RAII and explicit ownership (MUST).**
 - Use RAII and explicit ownership by default: `std::unique_ptr` for unique heap ownership, stack/values for local lifetime, references/observers for borrowed dependencies.
 - Use `std::shared_ptr` only when actual shared ownership is proven.
-- Introduce interfaces at genuine seams (transport, game adapter, time, persistence, runtime boundary, testing), not one per class.
+- Introduce interfaces at seams (transport, game adapter, time, persistence, runtime boundary, testing), not one per class.
 - Where safety depends on them, document borrowing, callback capture, and initialization and shutdown ordering.
 
 **CPP-003 — Use cases for business operations, adapters for native mechanics (MUST).**
@@ -26,7 +26,7 @@ This is the general native host/adapter profile; adapt platform-specific mechani
 
 **CPP-004 — Check before adding a dependency (MUST).**
 - Before adding a dependency, check C++ standard facilities, the host/game SDK, existing maintained project packages and viable external libraries.
-- Prefer an established, secure dependency over maintaining genuinely complex commodity infrastructure without justification.
+- Prefer an established, secure dependency over maintaining complex commodity infrastructure without justification.
 - Measure added platform/ABI/build risk.
 
 ## IPC, wire contracts and safe lifecycle

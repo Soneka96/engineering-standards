@@ -6,7 +6,7 @@
 - Do not add speculative layers, abstractions, dependencies or migrations.
 - Simplicity never excuses missing security, reliability or meaningful tests.
 
-**ENG-002 — Canonical capability ownership (MUST).** An operation has one authoritative implementation per actual semantic contract. Reuse typed parameters to vary role, scope or presentation rather than cloning business logic; separate operations when security, lifecycle or behavior genuinely differs.
+**ENG-002 — Canonical capability ownership (MUST).** An operation has one authoritative implementation per actual semantic contract. Reuse typed parameters to vary role, scope or presentation rather than cloning business logic; separate operations when security, lifecycle or behavior differs.
 
 **ENG-003 — Encapsulation and composition (MUST).**
 - Use cohesive types with explicit dependencies, invariant-preserving operations and minimal mutable exposure.
@@ -43,3 +43,16 @@
 - An agent does not skip, delete or weaken a test, suppress a lint, analyzer or compiler finding, or bypass a hook to make a check pass.
 - When it cannot fix the problem, it reports the failure and what it knows about the cause, and asks the developer.
 - Only the developer decides to suppress, after understanding why.
+
+**ENG-012 — Judgement words (MUST).** These words mean the following in every rule.
+
+| Word | Meaning |
+| --- | --- |
+| prefer, favor, avoid | Follow it. To do otherwise, state the reason in the change description; no approved exception is needed. |
+| relevant, appropriate, when needed | Applies when the changed code has the thing the rule names. |
+| meaningful test, behavior or contract | It can break, and a user or caller would notice. |
+| meaningful name, key or comment | It says what the thing is or does, not only its type or position. |
+| justified, proven | The change description names the reason or the evidence. |
+| cohesive | Serves one responsibility. |
+| material | Changes what a user or caller observes. |
+| trivial | Has no branching, transformation or rule of its own. |
