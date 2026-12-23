@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–035 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–039 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -253,10 +253,39 @@ ChatState chatReducer(ChatState state, dynamic action) {
 }
 ```
 
+**FLUTTER-038 — FleetQR exact test naming (MUST).** Apply FleetQR's subject-specific naming scheme for authored Flutter unit and widget tests, not loose free-form labels. Behavioral method groups use `Method <method>() behaves correctly`; test cases include the named method, action and observable result. ViewModel groups use `Class <Name> behaves correctly` and action/reducer groups name their action. Widget groups use the category names `<Widget> composition`, `<Widget> interactions`, `<Widget> accessibility`. Preserve the exact use of `with the correct parameters` when testing relevant argument/payload equality, and keep group/test names independently informative rather than vague claims like "works as expected". Do not introduce nested groups, consistent with the previously approved test-grouping policy.
+
+```dart
+group('Method getUser() behaves correctly', () {
+  test('Method getUser() returns UserEntity', () {
+    // Verify meaningful behavior.
+  });
+});
+```
+
+**FLUTTER-039 — Only meaningful behavior warrants a direct test (MUST).** Do not create a test file merely because a production class exists. Test application-owned logic, transformations and contracts that can regress; plain entities, data-only Params, trivial getters and mechanical `Equatable.props` or `copyWith()` implementations do not require isolated test files. Validate model JSON serialization—including inherited model/entity fields—through meaningful `fromJson()`/`toJson()` boundary tests, and validate use-case outcomes through the operation's tests. This rule controls *test existence*, not the separately approved source-mirroring rule for tests that do exist.
+
+**FLUTTER-040 — Local test setup where genuinely shared (MUST).** Arrange per-file minimal mocks and fixtures before `main()` as appropriate; place `setUp()` in `main()` only for state/resources needed by all groups, and within a particular `group()` for group-specific setup. Use `tearDown()`/`addTearDown()` for real resource cleanup. Prefer small file-local `pump<Widget>()` or build helpers to repeated expensive widget harness wiring; do not build a generic shared test infrastructure solely to avoid a few obvious setup lines.
+
+```dart
+setUp(() => store = createTestStore());
+group('Method getUser() behaves correctly', () {
+  setUp(() => repository = MockUserRepository());
+  test('Method getUser() returns UserEntity', () {});
+});
+```
+
+**FLUTTER-041 — Widget tests target observable contracts (MUST).** Test application-owned interactions, visible loading/success/error states, accessibility and materially important custom layout/composition contracts. Do not assert incidental Flutter framework wrappers, static default properties or every constructor parameter merely to boost test counts. Use already-approved stable keys and user-visible semantics for identification; verify mock callback/dispatch effects when relevant. Golden/image snapshots are optional only for stable visual contracts with a demonstrated regression risk, not the default for every widget.
+
+```dart
+await tester.tap(find.byKey(const Key('save-user')));
+verify(() => onSave()).called(1);
+```
+
 ## Review still required before broad adoption
 
 FleetQR, TEKT, Flutter Starter and another codebase contain additional presentation, source-layout, test and UI details to reconcile. Screens/widgets (without mandatory sections), common source suffixes, test grouping and meaningful type assertions are now settled; other rules must be reviewed before adoption.
 
-The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as fixture policy and widget-test scope) remain under review; the middleware routing and handler structure are approved.
+The data-model inheritance contract, generated JSON serialization, Redux `copyWith` Optional semantics and feature-scoped static selector classes are now approved. Detailed serializer annotations, state/selector naming refinements, the exact NavigatorService interface and remaining testing subrules (such as fixture storage, framework setup and test-scope edge cases) remain under review; the middleware routing and handler structure are approved.
 
 Source of candidate architecture: FleetQR conventions and another codebase technical rules, inspected 2026-12-23. Do not depend on these private or external repositories at consumer runtime; final shared rules must be self-contained in this repository.
