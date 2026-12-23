@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/Soneka96/engineering-standards.git",
+  "ref": "REPLACE_WITH_EXACT_40_CHARACTER_COMMIT_SHA",
+  "modules": [
+    "principles/engineering.md",
+    "architecture/README.md",
+    "architecture/feature-ownership.md",
+    "architecture/dependencies.md",
+    "architecture/state.md",
+    "architecture/contracts.md",
+    "workflows/git.md",
+    "workflows/documentation.md",
+    "workflows/implementation.md",
+    "testing/verification.md",
+    "profiles/java-neoforge.md"
+  ]
+}

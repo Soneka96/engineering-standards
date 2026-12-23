@@ -19,6 +19,9 @@ Projects should reuse deliberate architecture and engineering decisions, not ind
 | Implementation and review | [Implementation](workflows/implementation.md) |
 | Testing | [Verification](testing/verification.md) |
 | Rule authority and exceptions | [Governance](GOVERNANCE.md) |
+| Documentation and changelogs | [Documentation](workflows/documentation.md) |
+| Writing rules | [Writing rules](workflows/writing-rules.md) |
+| Why a rule exists, and profile status | [Decisions](decisions/README.md) |
 | Existing-project rollout | [Adoption](docs/adoption.md) |
 
 ## Rule model
@@ -43,7 +46,7 @@ The sync tool does not silently edit existing agent entry points, application ar
 
 ## Origins and confidentiality
 
-The initial baseline was synthesized from engineering practices observed in projects including FleetQR, Elite Jet, Steadings, DovahLink, TEKT, Flutter Clean Architecture Starter and Soneka Libraries. It is not a verbatim copy of proprietary project rules. It intentionally excludes customer data, business details, secrets, and project-specific infrastructure.
+The initial baseline was synthesized from engineering practices observed in real projects. It is not a verbatim copy of proprietary project rules. It intentionally excludes customer data, business details, secrets, and project-specific infrastructure.
 
 ## Licensing
 
