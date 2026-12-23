@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–067 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–071 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -578,6 +578,42 @@ void configureDependencies() {
 ```
 ```dart
 Text(AppLocalizations.of(context)!.saveUser)
+```
+
+**FLUTTER-070 — Mandatory ARB locale parity (MUST).** Every supported application locale must have the same complete set of authored ARB translation keys and compatible ICU placeholder names, types and interpolation contracts. The canonical template locale defines the contract; adding, modifying or removing a key must update every supported locale in the same complete change. Verify parity through a deterministic CI/test check, failing verification for missing/mismatched keys and placeholders. A single-locale application still uses ARB per Decision 067, with parity checks applying when more locales are enabled. Platform-native localization resources (such as permissions/notifications) must remain consistent with each platform's actual localization mechanisms and supported locale set.
+
+```text
+lib/l10n/app_en.arb  → saveUser, confirmDelete
+lib/l10n/app_pt.arb  → saveUser, confirmDelete
+CI parity check     → fail if a key or placeholder is missing/mismatched
+```
+
+**FLUTTER-071 — Semantic camelCase ARB keys (MUST).** Name authored Flutter ARB message keys with descriptive semantic `lowerCamelCase` identifiers that communicate user-facing meaning and context, for example `forgotPasswordTitle`, `invalidEmailError`, `confirmDeleteDialogTitle`. Do not impose another codebase's local category prefixes, PascalCase segments or arbitrary numbered suffixes (`msg_...`, `err_..._1`). Avoid duplicate keys for identical shared text merely to encode feature ownership; qualify ambiguous keys contextually. Keep `@<key>` ARB metadata, descriptions and placeholder specifications consistent across locales and compatible with Flutter's generator. This specializes the already-approved centralized ARB contract.
+
+```json
+{
+  "invalidEmailError": "Enter a valid email address.",
+  "@invalidEmailError": {"description": "Email validation error"}
+}
+```
+
+**FLUTTER-072 — Equality-safe StoreConnector distinct optimization (MUST).** Use `StoreConnector(distinct: true)` when the immutable widget-specific ViewModel's `Equatable.props` covers every state-derived value that changes rendering **or callback behavior**. Callback function identity remains excluded from equality (Decision 052), but state values/IDs captured by callbacks must participate in props so distinct does not preserve semantically stale callbacks. When callback meaning can change without reflected equality, do **not** enable distinct until the contract is corrected; ordinary rebuilds are safer than stale dispatch behavior. Do not blanket-enable distinct on every connected widget, and do not require profiling as a prerequisite where the equality contract is already complete.
+
+```dart
+StoreConnector<AppState, ProfileViewModel>(
+  distinct: true, // Only if props cover render and callback semantics.
+  converter: ProfileViewModel.fromStore,
+  builder: (context, viewModel) => ProfileWidget(viewModel: viewModel),
+)
+```
+
+**FLUTTER-073 — Centralized AppRouteAccess policy (MUST).** Maintain a centrally auditable route-access policy that explicitly covers each independently navigable registered destination (for example `AppRouteAccess` alongside `AppRoutes`). GoRouter redirect/guard composition checks verified Redux session/role/authority against that policy; do not scatter duplicate, inconsistent access decisions across individual route builders or widgets. Distinguish anonymous, unverified, authenticated and role-restricted routes where the product genuinely requires those states, with deterministic denial/redirect and deep-link restoration behavior. Feature-owned authentication/authorization state remains authoritative for UI decisions; server-side resource authorization is **still mandatory** and cannot be replaced by router guards. Keep all previously approved full-route contract tests.
+
+```text
+AppRoutes.profile → AppRouteAccess.authenticated
+AppRoutes.admin   → AppRouteAccess.admin
+GoRouter guard    → checks verified session and required access policy
+Backend endpoint  → independently enforces actual resource permissions
 ```
 
 ## Review still required before broad adoption
