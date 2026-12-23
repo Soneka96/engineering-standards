@@ -1,6 +1,6 @@
 # Dart + Flutter application architecture — canonical Redux foundation
 
-**Status:** Decisions 003–039 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
+**Status:** Decisions 003–043 approved; **detailed convention reconciliation still in progress**. This architecture applies to every opted-in Flutter app (mobile, web, desktop). A Dart backend is a distinct stack and does not inherit Flutter state conventions.
 
 ## Approved architectural contract
 
@@ -280,6 +280,40 @@ group('Method getUser() behaves correctly', () {
 ```dart
 await tester.tap(find.byKey(const Key('save-user')));
 verify(() => onSave()).called(1);
+```
+
+**FLUTTER-042 — Entities first, DTOs only when semantically necessary (MUST).** Use the established `Entity` + extending serializable `Model` boundary for ordinary domain data. Introduce a separate DTO contract or DTO model only when a distinct transfer/operation payload has different semantics or shape from the entity and model; do not generate parallel DTO classes as boilerplate. Data-only request/response representations may stay in the data layer; domain-visible DTO contracts must be domain-safe and have explicit mapping at the appropriate boundary. This does not bypass the separately approved operation-specific domain `Params` types or generated serialization for JSON-backed data models.
+
+```text
+UserModel extends UserEntity              # Default domain-data mapping.
+CreateUserRequestDtoModel                 # Only if the create payload has
+                                          # a genuinely distinct contract.
+```
+
+**FLUTTER-043 — Enum absence only when meaningful (MUST).** Keep the approved Flutter enum definitions in the central `core/constants/enums.dart`, but do not insert `none`, `unknown`, or any other synthetic fallback as a mandatory first case. Include an absent/unknown case only when the domain or integration contract can genuinely represent it. Handle invalid external values explicitly rather than automatically mapping them to a misleading state.
+
+```dart
+enum UserStatus { active, inactive }
+enum SyncStatus { unknown, synced, failed }
+```
+
+**FLUTTER-044 — Automated import sorting (MUST).** Use one standardized, configured Dart import-sorting tool per canonical Flutter profile, with `import_sorter` (or its centrally approved successor) as the sorting authority for authored source. Run the standard import-sorting command before committing touched Dart files, with CI or formatter checks where available. Do not separately require manually maintained category groupings or alphabetical rewriting that conflicts with the configured sorter. Keep `dart format` for formatting; it does not replace import sorting. Tool version and exact command should be pinned/documented in consumer project tooling when adopted.
+
+```sh
+dart run import_sorter:main --no-comments
+dart format .
+```
+
+**FLUTTER-045 — Group class members by responsibility and behavior (MUST).** Keep constructors, fields and related methods organized by actual cohesion and the class's responsibility; do not prescribe a rigid public-properties → constructors → private-properties → methods order or constructors-first order for all classes. Preserve clarity and avoid gratuitous member shuffling unrelated to a code change. If a framework, generated type or approved class-specific convention requires an exact order, follow that narrower contract.
+
+```dart
+class UserService {
+  UserService(this.repository);
+  final IUserRepository repository;
+
+  Future<UserEntity> fetch(int id) => repository.fetch(id);
+  void _validateId(int id) { /* validation */ }
+}
 ```
 
 ## Review still required before broad adoption

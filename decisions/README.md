@@ -15,5 +15,6 @@ Accepted ADRs:
 - [0028–0031: Flutter Params, central failures, async safeguards and routes](0028-0031-flutter-params-failures-async-and-routes.md)
 - [0032–0035: Flutter root reducer, operation status, ViewModels and logout](0032-0035-flutter-redux-ownership-and-logout.md)
 - [0036–0039: Flutter test naming, meaningful scope, setup and widget contracts](0036-0039-flutter-testing-conventions.md)
+- [0040–0043: Flutter DTOs, enums, imports and class members](0040-0043-flutter-dto-enums-imports-members.md)
 
 An ADR records context, options, decision, consequences and status. Revisions supersede rather than silently erase old decisions.
