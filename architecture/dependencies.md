@@ -4,7 +4,7 @@
 
 **ARCH-011 — Application orchestration (SHOULD).** Use application/use-case services to coordinate meaningful multi-step workflows and enforce application rules. Thin handlers/controllers present inputs, authorization context and outputs; they must not duplicate business policy. Do not require a use-case class for every trivial function.
 
-**ARCH-012 — Infrastructure ownership (MUST).** Persistence, HTTP clients, filesystems, game-engine callbacks, IPC, and event registries own their platform access. Translate between external formats and internal contracts at the responsible boundary.
+**ARCH-012 — Infrastructure ownership (MUST).** Persistence, HTTP clients, filesystems, game-engine callbacks, IPC, and event registries own their platform access. Translate between external formats and internal contracts at the responsible boundary **except where a specific approved stack architecture defines an inherited data model/typed domain entity contract** (see Flutter). In all cases, persistence/JSON operations remain the data layer's responsibility.
 
 **ARCH-013 — Explicit dependency construction (SHOULD).** Dependencies are composed at stable entry points and explicitly passed to domain/application collaborators. Service location inside business operations or hidden mutable globals need justification. Native framework registries and pure stateless functions are valid exceptions.
 
