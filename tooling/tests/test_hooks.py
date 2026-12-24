@@ -48,6 +48,15 @@ class PreCommitTests(Repo):
         self.assertEqual((self.root / "B.java").read_text(), "b\n")
         self.assertEqual((self.root / "note.md").read_text(), "n\n")
 
+    def test_many_files_are_formatted_in_batches(self):
+        hook.LIMIT, limit = 1, hook.LIMIT
+        self.addCleanup(setattr, hook, "LIMIT", limit)
+        for name in ("A.java", "B.java"):
+            self.write(name, "x\n")
+        self.git("add", ".")
+        self.assertEqual(hook.main(self.root, ADAPTER), 0)
+        self.assertEqual(self.git("show", ":A.java") + self.git("show", ":B.java"), "X\nX\n")
+
     def test_blocks_a_half_staged_file_without_changing_it(self):
         self.write("A.java", "staged\n")
         self.git("add", "A.java")
