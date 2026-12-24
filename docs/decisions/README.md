@@ -50,6 +50,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0161: Java rules, review rules and mod errors](0161-java-review-and-mod-errors.md)
 - [0162: Four rule layers](0162-four-rule-layers.md)
 - [0163: Java format hook](0163-java-format-hook.md)
+- [0164: Java values, failures and use cases](0164-java-values-failures-and-use-cases.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)
