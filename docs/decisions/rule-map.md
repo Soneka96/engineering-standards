@@ -4,70 +4,66 @@ Decision numbers that each rule cited in its text. Records in this folder hold t
 
 | Rule | Decisions |
 |---|---|
-| CONTENT-001 | 090B |
-| CPP-001 | 138A |
-| CPP-002 | 139A |
-| CPP-003 | 142B |
-| CPP-004 | 145A |
-| CPP-005 | 140B |
-| CPP-006 | 144; 144B revised at owner's explicit invitation, 156 |
-| CPP-007 | 141A |
-| CPP-008 | 143A |
-| CPP-009 | 146A |
-| CPP-010 | 147A |
-| DOTNET-001 | 118A, 151 |
-| DOTNET-002 | 119A |
-| DOTNET-003 | 120A |
-| DOTNET-004 | 121B |
-| DOTNET-005 | 122A |
-| DOTNET-006 | 123A |
-| DOTNET-007 | 124B |
-| DOTNET-008 | 125A + clarification |
-| DOTNET-009 | 126A |
-| DOTNET-010 | 127 custom |
-| FLUTTER-019 | 016 |
-| FLUTTER-031 | 025 |
-| FLUTTER-050 | 025 and 029 |
-| FLUTTER-058 | 030 and 033 |
-| FLUTTER-066 | 030 and 031 |
-| FLUTTER-070 | 067 |
-| FLUTTER-072 | 052 |
-| FLUTTER-075 | 022 |
-| FLUTTER-084 | 148 |
-| FLUTTER-092 | 149 |
+| API-002 | 112 |
+| API-003 | 155 |
+| API-004 | 115 |
+| API-005 | 116 |
+| ASPNET-001 | 118A, 151 |
+| ASPNET-002 | 120A |
+| ASPNET-003 | 121B |
+| ASPNET-004 | 122A |
+| CLEAN-003 | 142B |
+| CLEAN-006 | 114 |
+| CLEAN-008 | 022 |
+| CPP-001 | 139A |
+| CPP-002 | 143A |
+| CPP-003 | 146A |
+| CS-001 | 124B |
+| CS-002 | 119A |
+| CS-003 | 126A |
+| DART-008 | 016 |
+| ENG-013 | 145A |
+| FLUTTER-015 | 052 |
+| FLUTTER-027 | 067 |
+| HONO-001 | 107 |
+| HONO-002 | 108 |
+| HONO-003 | 110, superseded in part by 152 |
+| HONO-004 | 111, refined by 155 |
+| HONO-006 | 113 |
+| HONO-007 | 117 |
+| HOOK-005 | 147A; 127 custom; 137A |
+| HTTP-001 | 123A; 106 |
+| HTTP-002 | 109 |
 | NEOFORGE-001 | 128, owner refinement |
-| NEOFORGE-002 | 129A |
-| NEOFORGE-003 | 130A |
-| NEOFORGE-004 | 131A |
-| NEOFORGE-005 | 132A |
-| NEOFORGE-006 | 133A |
-| NEOFORGE-007 | 134A |
-| NEOFORGE-008 | 135A |
-| NEOFORGE-009 | 136A |
-| NEOFORGE-010 | 137A |
-| REACT-001 | 090B, 091A |
+| NEOFORGE-004 | 129A |
+| NEOFORGE-005 | 130A |
+| NEOFORGE-006 | 131A |
+| NEOFORGE-007 | 132A |
+| NEOFORGE-008 | 133A |
+| NEOFORGE-009 | 134A |
+| NEOFORGE-010 | 135A |
+| NEOFORGE-011 | 136A |
+| PROC-001 | 138A |
+| PROC-002 | 144; 144B revised at owner's explicit invitation, 156 |
+| PROC-003 | 141A |
+| PROC-004 | 140B |
 | REACT-002 | 092A, 093A, 149 |
-| REACT-003 | 096A |
-| REACT-004 | 099A |
-| REACT-005 | 100A |
-| REACT-006 | 101A |
-| REACT-007 | 094, 104 |
-| REACT-008 | 095, refined by 153 |
-| REACT-009 | 149–152 |
+| REACT-004 | 095, refined by 153 |
+| REDUX-001 | 090B, 091A |
+| REDUX-002 | 094, 104 |
+| REDUX-007 | 148 |
+| REDUX-011 | 149; 149–152 |
+| REDUX-013 | 030 and 033 |
+| REDUX-017 | 030 and 031 |
+| SITE-001 | 090B |
+| STYLE-002 | 125A + clarification |
+| STYLE-006 | 025 |
+| STYLE-007 | 025 and 029 |
+| TEST-007 | 101A |
 | TS-001 | 097A |
 | TS-002 | 098A, 105 |
 | TS-003 | 102A |
 | TS-004 | 103 |
-| TSBACK-001 | 106 |
-| TSBACK-002 | 107 |
-| TSBACK-003 | 108 |
-| TSBACK-004 | 109 |
-| TSBACK-005 | 110, superseded in part by 152 |
-| TSBACK-006 | 111, refined by 155 |
-| TSBACK-007 | 112 |
-| TSBACK-007A | 155 |
-| TSBACK-008 | 113 |
-| TSBACK-009 | 114 |
-| TSBACK-010 | 115 |
-| TSBACK-011 | 116 |
-| TSBACK-012 | 117 |
+| UI-001 | 100A |
+| UI-002 | 096A |
+| UI-003 | 099A |

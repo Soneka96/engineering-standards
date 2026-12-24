@@ -16,7 +16,7 @@ this repository  -->  sync tool  -->  your-project/ai/standards/
 ```
 
 - **Profile:** the rules for one kind of code, such as Flutter or a Minecraft mod.
-- **Base:** rules for every project (docs, Git, testing). Each profile brings it.
+- **Layers:** generic, architecture, language and framework. A profile lists the ones it needs.
 - **Rule ID:** every rule has a name, such as `ENG-001`, so you can point to it.
 
 ## Choose a profile
@@ -72,10 +72,11 @@ The [adoption guide](docs/adoption.md) covers existing projects, CI and updates.
 | You want to | Read |
 | --- | --- |
 | See all profiles | [Profiles](profiles/README.md) |
-| Write docs or a changelog | [Documentation](workflows/documentation.md) |
-| Name a branch or PR | [Git](workflows/git.md) |
+| Write docs or a changelog | [Documentation](generic/documentation.md) |
+| Name a branch or PR | [Git](generic/git.md) |
+| Review a change | [Review](generic/review.md) |
 | Make an exception to a rule | [Governance](GOVERNANCE.md) |
-| Change or add a rule | [Writing rules](workflows/writing-rules.md) |
+| Change or add a rule | [Writing rules](generic/writing-rules.md) |
 | Know why a rule exists | [Decisions](docs/decisions/README.md) |
 | Work on this repository | [Development](docs/development.md) |
 | See what is missing | [Roadmap](docs/roadmap.md) |

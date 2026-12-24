@@ -1,4 +1,4 @@
-"""Checks that rule files follow workflows/writing-rules.md."""
+"""Checks that rule files follow generic/writing-rules.md."""
 import importlib.util
 import re
 import sys
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RULE_DIRS = ("principles", "architecture", "profiles", "workflows", "testing")
+RULE_DIRS = ("generic", "architectures", "languages", "frameworks", "profiles")
 spec = importlib.util.spec_from_file_location("rules_sync", ROOT / "tooling/sync.py")
 sync = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = sync
@@ -70,9 +70,8 @@ class RuleWritingTests(unittest.TestCase):
             return (ROOT / module).read_bytes()
 
         # Modules distributed only through a root profile are checked with it.
-        roots = ["profiles/flutter.md", "profiles/dart.md", "profiles/cpp-native.md",
-                 "profiles/dotnet-aspnetcore.md", "profiles/java-neoforge.md",
-                 "profiles/typescript-backend.md", "profiles/typescript-react.md"]
+        roots = [p.relative_to(ROOT).as_posix()
+                 for p in sorted((ROOT / "profiles").glob("*.md")) if p.name != "README.md"]
         for root in roots:
             with self.subTest(root=root):
                 texts = [c.decode("utf-8")
@@ -87,8 +86,10 @@ class RuleWritingTests(unittest.TestCase):
 
 
     def test_profiles_ship_every_shared_file_they_link(self):
-        link = re.compile(r"\]\(([^)#]*(?:workflows|testing|architecture|principles)/[^)#]+\.md)")
+        link = re.compile(r"\]\(([^)#]*(?:generic|architectures|languages|frameworks)/[^)#]+\.md)")
         for profile in sorted((ROOT / "profiles").glob("*.md")):
+            if profile.name == "README.md":
+                continue
             module = profile.relative_to(ROOT).as_posix()
             with self.subTest(profile=module):
                 shipped = set(sync.resolve_modules(

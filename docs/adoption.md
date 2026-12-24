@@ -6,7 +6,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Pilot workflow
 
-1. Select the profile for your code (it brings the shared base) and pin the source's full commit SHA in a local `.engineering-standards.json`.
+1. Select the profile for your code (it lists every layer you need) and pin the source's full commit SHA in a local `.engineering-standards.json`.
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
@@ -65,5 +65,5 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 ## Profiles and commit hooks
 
 - Select a root profile once, such as `profiles/flutter.md`. Everything it requires comes with it.
-- `workflows/commit-hooks.md` describes what hooks must do. Sync copies that description and does not install hooks.
+- `generic/commit-checks.md` describes what hooks must do. Sync copies that description and does not install hooks.
 - Apply the rules to new work and record existing differences as approved exceptions.

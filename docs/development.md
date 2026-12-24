@@ -12,8 +12,8 @@ python tooling/check_docs.py --repo .
 
 | Folder | Holds |
 | --- | --- |
-| `principles/`, `architecture/`, `testing/`, `workflows/` | Shared rules |
-| `profiles/` | Rules for one kind of code |
+| `generic/`, `architectures/`, `languages/`, `frameworks/` | Shared rules, one folder for each layer |
+| `profiles/` | The list of layers for one kind of code |
 | `tooling/` | The sync tool, the changelog check and their tests |
 | `templates/` | Starting files for a manifest and a decision record |
 | `docs/` | Guides, decisions and the roadmap |

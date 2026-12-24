@@ -47,6 +47,8 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0158: Direct middleware, unsilenced checks and required layers](0158-middleware-checks-and-layers.md)
 - [0159: Documentation and changelog rules](0159-documentation-and-changelog-rules.md)
 - [0160: NeoForge use cases and a shared base](0160-neoforge-use-cases-and-shared-base.md)
+- [0161: Java rules, review rules and mod errors](0161-java-review-and-mod-errors.md)
+- [0162: Four rule layers](0162-four-rule-layers.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)
