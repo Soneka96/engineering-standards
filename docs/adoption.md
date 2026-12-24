@@ -51,6 +51,15 @@ The check option is offline and checks that every managed local copy matches the
 
 The dependency resolver writes lockfile schema 2, which records manifest roots separately from the expanded resolved module set. Older schema-1 lockfiles are **not accepted by `--check`**; run the new sync command against the pinned source to regenerate and review the lock before CI verification.
 
+## Java commit hook
+
+The hook formats the staged Java files and compiles before each commit. It needs a Gradle project.
+
+1. Add the Spotless plugin to `build.gradle`, then `apply from: 'gradle/standards/java-format.gradle'`.
+2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
+3. Format the whole code base once with `./gradlew spotlessApply`, in its own commit.
+4. In CI, run `install.py --repo . --check`. `./gradlew build` already checks the formatting.
+
 ## Version update
 
 Change the pinned ref, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
