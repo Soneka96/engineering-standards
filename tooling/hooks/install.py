@@ -15,6 +15,7 @@ FILES = {
     "tooling/hooks/pre_commit.py": "pre_commit.py",
     "tooling/hooks/java-gradle.json": "adapter.json",
     "tooling/hooks/java-format.gradle": "java-format.gradle",
+    "tooling/hooks/java-analysis.gradle": "java-analysis.gradle",
 }
 MARKER = "# engineering-standards hook"
 HOOK = f"""#!/bin/sh

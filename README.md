@@ -75,6 +75,7 @@ The [adoption guide](docs/adoption.md) covers existing projects, CI and updates.
 | Write docs or a changelog | [Documentation](generic/documentation.md) |
 | Name a branch or PR | [Git](generic/git.md) |
 | Review a change | [Review](generic/review.md) |
+| Shape an AI agent's messages | [Answers](generic/answers.md) |
 | Make an exception to a rule | [Governance](GOVERNANCE.md) |
 | Change or add a rule | [Writing rules](generic/writing-rules.md) |
 | Know why a rule exists | [Decisions](docs/decisions/README.md) |

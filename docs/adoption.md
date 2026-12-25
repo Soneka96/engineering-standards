@@ -28,7 +28,7 @@ The sync copies rules, not tools. CI checks out this repository at the commit pi
 - uses: actions/setup-python@v5
   with:
     python-version: '3.11'
-- run: python .standards-tool/tooling/sync.py --repo . --check
+- run: python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
 - run: python .standards-tool/tooling/check_docs.py --repo .
 ```
 
@@ -45,6 +45,8 @@ From a consumer with a pinned manifest, use `--source /path/to/engineering-stand
 
 Sync reads the files of the pinned commit, not the working files of the source clone. Line-ending conversion by Git does not count as a modification.
 
+With `--source`, pointing at a clone checked out at the pinned commit, the check also compares the lockfile with that commit. Use it in CI.
+
 The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 
 ## Updating older lockfiles
@@ -53,9 +55,9 @@ The dependency resolver writes lockfile schema 2, which records manifest roots s
 
 ## Java commit hook
 
-The hook formats the staged Java files and compiles before each commit. It needs a Gradle project.
+The hook formats the staged Java files and compiles with Error Prone before each commit. It needs a Gradle project.
 
-1. Add the Spotless plugin to `build.gradle`, then `apply from: 'gradle/standards/java-format.gradle'`.
+1. Add the Spotless and `net.ltgt.errorprone` plugins to `build.gradle`, then apply `java-format.gradle` and `java-analysis.gradle` from `gradle/standards/`.
 2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
 3. Format the whole code base once with `./gradlew spotlessApply`, in its own commit.
 4. In CI, run `install.py --repo . --check`. `./gradlew build` already checks the formatting.

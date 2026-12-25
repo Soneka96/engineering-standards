@@ -29,3 +29,12 @@ Future<Either<Failure, UserEntity>> execute(GetUserParams params);
 // Expected: Left(UserNotFoundFailure()) or Right(user).
 // A programming bug is not disguised as UserNotFoundFailure.
 ```
+
+**FLUTTER-042 — Models extend entities (MUST).**
+- A serializable `Model` extends its `Entity` for ordinary domain data (CLEAN-009).
+
+```text
+UserModel extends UserEntity              # Default domain-data mapping.
+CreateUserRequestDtoModel                 # Only if the create payload has
+                                          # a genuinely distinct contract.
+```

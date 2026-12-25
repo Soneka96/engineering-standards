@@ -4,6 +4,7 @@ For AI agents changing this repository. It holds shared defaults, not any projec
 
 Read [README.md](README.md) and [GOVERNANCE.md](GOVERNANCE.md) before changing rules.
 
+- Follow [Answers](generic/answers.md) for every message to the owner.
 - Follow [Writing rules](generic/writing-rules.md) for every rule change.
 - Follow [Documentation](generic/documentation.md) for every other document and the changelog.
 - Write each rule once, in the highest [layer](profiles/README.md) where it is true. Product decisions stay in consumer repositories.

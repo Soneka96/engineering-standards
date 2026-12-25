@@ -231,6 +231,23 @@ class SyncTests(unittest.TestCase):
         (self.consumer / sync.DESTINATION / "architectures/dependencies.md").write_text("Changed")
         self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 1)
 
+    def test_check_with_source_detects_a_rewritten_lockfile(self):
+        self.run_sync()
+        target = self.consumer / sync.DESTINATION / "generic/engineering.md"
+        target.write_bytes(b"Rewritten rules\n")
+        lockpath = self.consumer / sync.LOCK
+        lock = json.loads(lockpath.read_text())
+        lock["files"]["generic/engineering.md"] = sync.digest(b"Rewritten rules\n")
+        lockpath.write_text(json.dumps(lock))
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 0)
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check",
+                                    "--source", str(self.source)]), 1)
+
+    def test_check_with_source_accepts_an_untouched_copy(self):
+        self.run_sync()
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check",
+                                    "--source", str(self.source)]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

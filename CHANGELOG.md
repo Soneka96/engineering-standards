@@ -13,5 +13,7 @@ What projects get from each version of these standards.
 - Choosing a profile brings every layer it needs.
 - Style and testing rules for Java code.
 - Rules for reviewing a change.
-- A commit hook that formats and compiles Java code.
+- Rules for short, direct answers from AI agents.
+- A commit hook that formats, compiles and analyzes Java code.
+- The sync check can compare copies with the pinned commit.
 - NeoForge mods can log another mod's error and keep the server running.
