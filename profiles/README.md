@@ -42,5 +42,6 @@ Choose one profile for each kind of code.
 - [C# / ASP.NET Core](dotnet-aspnetcore.md).
 - [C++ / native integration](cpp-native.md): native hosts and adapters.
 - [Java + NeoForge mod](java-neoforge.md).
+- [Minecraft modpack](minecraft-modpack.md): pack content and its Python tooling.
 
 A kind of code with no profile here, such as a Dart backend, has no shared architecture yet.
