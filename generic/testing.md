@@ -54,3 +54,8 @@ What to test and how to name it, in every language.
 - Use real value objects, and do not mock the unit under test.
 - Do not add a mocking library or a wrapper only to raise coverage.
 - Assert an interaction only when it is part of the behavior.
+
+**TEST-013 — Measure on an idle machine (MUST).**
+- Before measuring performance on a developer's machine, say that measurements are about to start and how long they take.
+- Ask the developer to stop using the machine, and wait for their go-ahead.
+- Record the hardware, software versions and commit with every result.

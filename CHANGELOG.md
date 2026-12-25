@@ -17,3 +17,4 @@ What projects get from each version of these standards.
 - A commit hook that formats, compiles and analyzes Java code.
 - The sync check can compare copies with the pinned commit.
 - NeoForge mods can log another mod's error and keep the server running.
+- Performance measurements wait for an idle machine and record what each result ran on.
