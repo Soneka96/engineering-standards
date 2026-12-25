@@ -54,6 +54,8 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0165: Entity shapes, pin verification, Java analysis and answers](0165-review-corrections.md)
 - [0166: Performance conventions](0166-performance-conventions.md)
 - [0167: Task register and task files](0167-task-files.md)
+- [0168: What a task may require](0168-task-conditions.md)
+- [0169: Minecraft modpack profile and Python rules](0169-minecraft-modpack-profile.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)
@@ -67,6 +69,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 | C# / ASP.NET Core | Decisions 118–127 approved; pilot pending. |
 | Java / NeoForge | Decisions 128–137 approved; runtime pilot pending. |
 | C++ / native | Decisions 138–147 accepted. |
+| Minecraft modpack | Decision 169 approved; pilot pending. |
 | Dart backend | Not specified. |
 | Commit hooks | Contract approved; runner, installer, adapters and tests not implemented. |
 

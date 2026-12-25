@@ -43,10 +43,34 @@ Decision numbers that each rule cited in its text. Records in this folder hold t
 | NEOFORGE-009 | 134A |
 | NEOFORGE-010 | 135A |
 | NEOFORGE-011 | 136A |
+| PACK-001 | 169 |
+| PACK-002 | 169 |
+| PACK-003 | 169 |
+| PACK-004 | 169 |
+| PACK-005 | 169 |
+| PACK-006 | 169 |
+| PACK-007 | 169 |
+| PACK-008 | 169 |
+| PACK-009 | 169 |
+| PACK-010 | 169 |
+| PACK-011 | 169 |
+| PACK-012 | 169 |
+| PACK-013 | 169 |
+| PACK-014 | 169 |
+| PACK-015 | 169 |
+| PACK-016 | 169 |
 | PROC-001 | 138A |
 | PROC-002 | 144; 144B revised at owner's explicit invitation, 156 |
 | PROC-003 | 141A |
 | PROC-004 | 140B |
+| PY-001 | 169 |
+| PY-002 | 169 |
+| PY-003 | 169 |
+| PY-004 | 169 |
+| PY-005 | 169 |
+| PY-006 | 169 |
+| PY-007 | 169 |
+| PY-008 | 169 |
 | REACT-002 | 092A, 093A, 149 |
 | REACT-004 | 095, refined by 153 |
 | REDUX-001 | 090B, 091A |
