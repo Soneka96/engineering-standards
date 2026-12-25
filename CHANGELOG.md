@@ -17,4 +17,7 @@ What projects get from each version of these standards.
 - A commit hook that formats, compiles and analyzes Java code.
 - The sync check can compare copies with the pinned commit.
 - NeoForge mods can log another mod's error and keep the server running.
-- Performance measurements wait for an idle machine and record what each result ran on.
+- Performance is measured only on request, on an idle machine with matching settings.
+- Performance baselines live in `docs/performance.md`, with their commit, machine and command.
+- Rules against obvious waste, and a performance check in reviews.
+- Agents skip a pull request only when the developer says so for that change.

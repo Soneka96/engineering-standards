@@ -52,6 +52,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0163: Java format hook](0163-java-format-hook.md)
 - [0164: Java values, failures and use cases](0164-java-values-failures-and-use-cases.md)
 - [0165: Entity shapes, pin verification, Java analysis and answers](0165-review-corrections.md)
+- [0166: Performance conventions](0166-performance-conventions.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)
