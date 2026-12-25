@@ -21,5 +21,7 @@ What projects get from each version of these standards.
 - Performance results live in task files, with their commit, machine and command.
 - Every task has a status in the register and its own file.
 - A check for the task register and task files.
+- NeoForge behaviour that needs a player is tested with a real client.
+- A rule other projects could use goes in the shared standards.
 - Rules against obvious waste, and a performance check in reviews.
 - Agents skip a pull request only when the developer says so for that change.
