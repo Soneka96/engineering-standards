@@ -29,7 +29,7 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(check_docs.check_changelog(VALID), [])
 
     def test_the_documented_example_passes(self):
-        text = (ROOT / "workflows/documentation.md").read_text(encoding="utf-8")
+        text = (ROOT / "generic/documentation.md").read_text(encoding="utf-8")
         example = re.search(r"```markdown\n(.*?)```", text, re.S)[1]
         # The example is one section of a longer changelog, not a first release.
         self.assertEqual(check_docs.check_changelog(example + "\n## 0.1.0 - 2026-01-01\n"), [])

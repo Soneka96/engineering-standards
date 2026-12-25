@@ -1,4 +1,6 @@
-# Language and framework architecture profiles
+# Profiles
+
+A profile is the list of layers one kind of code follows.
 
 ## Mandatory selection rule
 
@@ -18,16 +20,27 @@
 - Without approved architecture changes, an agent does not introduce a new application architecture or switch framework, state solution or layering standard.
 - Do not adopt a profile that holds only placeholder guidance.
 
+## Layers
+
+Each rule is written once, in the highest layer where it is true.
+
+| Layer | Holds |
+| --- | --- |
+| [Generic](../generic/) | How everyone programs |
+| [Architectures](../architectures/README.md) | How code is organized, in any language |
+| [Languages](../languages/) | Only what a language does differently |
+| [Frameworks](../frameworks/) | Only what a framework forces |
+
 ## Profiles
 
+Choose one profile for each kind of code.
+
 - [Dart + Flutter application](flutter.md): mobile, web and desktop Flutter apps.
-- [Shared Dart conventions](dart.md): all Dart code.
-- [TypeScript web profiles](typescript-web.md): React applications and content sites.
+- [TypeScript + React application](typescript-react.md).
+- [Content website](typescript-content.md).
 - [TypeScript backend](typescript-backend.md).
-- [Java + NeoForge mod](java-neoforge.md).
 - [C# / ASP.NET Core](dotnet-aspnetcore.md).
-- [C++ / native integration](cpp-native.md): separate host/runtime profile.
+- [C++ / native integration](cpp-native.md): native hosts and adapters.
+- [Java + NeoForge mod](java-neoforge.md).
 
-A stack with no profile here, such as a Dart backend, has no shared architecture yet; its profile is written when a real target is reviewed.
-
-Language-wide style rules live apart from application profiles. Different profiles are not contradictory merely because their application kinds differ.
+A kind of code with no profile here, such as a Dart backend, has no shared architecture yet.

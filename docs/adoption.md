@@ -6,7 +6,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Pilot workflow
 
-1. Select relevant shared files, always including `workflows/documentation.md`, and pin the source's full commit SHA in a local `.engineering-standards.json`.
+1. Select the profile for your code (it lists every layer you need) and pin the source's full commit SHA in a local `.engineering-standards.json`.
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
@@ -28,7 +28,7 @@ The sync copies rules, not tools. CI checks out this repository at the commit pi
 - uses: actions/setup-python@v5
   with:
     python-version: '3.11'
-- run: python .standards-tool/tooling/sync.py --repo . --check
+- run: python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
 - run: python .standards-tool/tooling/check_docs.py --repo .
 ```
 
@@ -45,11 +45,22 @@ From a consumer with a pinned manifest, use `--source /path/to/engineering-stand
 
 Sync reads the files of the pinned commit, not the working files of the source clone. Line-ending conversion by Git does not count as a modification.
 
+With `--source`, pointing at a clone checked out at the pinned commit, the check also compares the lockfile with that commit. Use it in CI.
+
 The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 
 ## Updating older lockfiles
 
 The dependency resolver writes lockfile schema 2, which records manifest roots separately from the expanded resolved module set. Older schema-1 lockfiles are **not accepted by `--check`**; run the new sync command against the pinned source to regenerate and review the lock before CI verification.
+
+## Java commit hook
+
+The hook formats the staged Java files and compiles with Error Prone before each commit. It needs a Gradle project.
+
+1. Add the Spotless and `net.ltgt.errorprone` plugins to `build.gradle`, then apply `java-format.gradle` and `java-analysis.gradle` from `gradle/standards/`.
+2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
+3. Format the whole code base once with `./gradlew spotlessApply`, in its own commit.
+4. In CI, run `install.py --repo . --check`. `./gradlew build` already checks the formatting.
 
 ## Version update
 
@@ -62,6 +73,8 @@ Change the pinned ref, run sync, review changed files, classify rule conflicts a
 - Normative profile dependencies use explicit `<!-- standards-requires: path.md, ... -->` markers, resolved transitively from manifest roots. The resolver validates allowed paths, rejects dependency cycles, and hashes all resolved files. Ordinary informational Markdown links are not implicit dependencies.
 - Standard updates are controlled by an explicit adoption PR; do not overwrite staged work or files outside `ai/standards/`.
 
-## Modular Flutter and commit hooks
+## Profiles and commit hooks
 
-Select `profiles/flutter.md` once; its mandatory submodules resolve transitively. Select `workflows/commit-hooks.md` for its *documented contract*. Executable hook installation is not part of Markdown synchronization. Adopt incrementally; record existing deviations and approved exceptions. Markdown sync alone does not install hooks.
+- Select a root profile once, such as `profiles/flutter.md`. Everything it requires comes with it.
+- `generic/commit-checks.md` describes what hooks must do. Sync copies that description and does not install hooks.
+- Apply the rules to new work and record existing differences as approved exceptions.

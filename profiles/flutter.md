@@ -1,24 +1,27 @@
-# Dart + Flutter application architecture — canonical Redux foundation
+# Flutter application
 
-Applies to opted-in Flutter applications on mobile, web and desktop, not Dart backends. All linked modules form one profile. Selecting this profile root in a consumer manifest includes them automatically.
+The layers this kind of code follows.
 
-Examples are abbreviated: they may omit imports, documentation comments and unrelated members. The rules still require them.
+<!-- standards-requires: generic/engineering.md, generic/style.md, generic/testing.md, generic/git.md, generic/implementation.md, generic/review.md, generic/documentation.md, generic/commit-checks.md, generic/answers.md, architectures/feature-first.md, architectures/state-and-contracts.md, languages/dart.md, architectures/clean.md, architectures/redux.md, generic/ui.md, frameworks/flutter/app.md, frameworks/flutter/state.md, frameworks/flutter/data.md, frameworks/flutter/presentation.md, frameworks/flutter/localization.md, frameworks/flutter/testing.md -->
 
-<!-- standards-requires: profiles/dart.md, profiles/flutter/architecture.md, profiles/flutter/redux.md, profiles/flutter/data.md, profiles/flutter/style.md, profiles/flutter/presentation.md, profiles/flutter/routing.md, profiles/flutter/localization.md, profiles/flutter/testing.md, architecture/feature-ownership.md, architecture/dependencies.md, testing/verification.md, workflows/commit-hooks.md -->
-
-- [Dart conventions](dart.md)
-- [Architecture](flutter/architecture.md)
-- [Redux](flutter/redux.md)
-- [Data](flutter/data.md)
-- [Style](flutter/style.md)
-- [Presentation](flutter/presentation.md)
-- [Routing](flutter/routing.md)
-- [Localization](flutter/localization.md)
-- [Testing](flutter/testing.md)
-
-**FLUTTER-090 — Modular documentation (MUST).**
-- Maintain one authoritative rule per responsibility, with stable IDs and this central index.
-- Load the relevant modules for a task.
-- Cross-reference related rules rather than duplicating them.
-
-**FLUTTER-091 — Incremental adoption (MUST).** Apply these conventions to new and materially changed code; track existing deviations and narrowly scoped approved exceptions. Do not require unrelated mass refactors.
+- [generic/engineering.md](../generic/engineering.md)
+- [generic/style.md](../generic/style.md)
+- [generic/testing.md](../generic/testing.md)
+- [generic/git.md](../generic/git.md)
+- [generic/implementation.md](../generic/implementation.md)
+- [generic/review.md](../generic/review.md)
+- [generic/documentation.md](../generic/documentation.md)
+- [generic/commit-checks.md](../generic/commit-checks.md)
+- [generic/answers.md](../generic/answers.md)
+- [architectures/feature-first.md](../architectures/feature-first.md)
+- [architectures/state-and-contracts.md](../architectures/state-and-contracts.md)
+- [languages/dart.md](../languages/dart.md)
+- [architectures/clean.md](../architectures/clean.md)
+- [architectures/redux.md](../architectures/redux.md)
+- [generic/ui.md](../generic/ui.md)
+- [frameworks/flutter/app.md](../frameworks/flutter/app.md)
+- [frameworks/flutter/state.md](../frameworks/flutter/state.md)
+- [frameworks/flutter/data.md](../frameworks/flutter/data.md)
+- [frameworks/flutter/presentation.md](../frameworks/flutter/presentation.md)
+- [frameworks/flutter/localization.md](../frameworks/flutter/localization.md)
+- [frameworks/flutter/testing.md](../frameworks/flutter/testing.md)

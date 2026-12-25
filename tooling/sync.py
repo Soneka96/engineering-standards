@@ -22,8 +22,8 @@ MANIFEST = ".engineering-standards.json"
 DESTINATION = Path("ai/standards")
 LOCK = Path("ai/standards.lock.json")
 ALLOWED_ROOTS = frozenset({
-    "principles", "architecture", "profiles", "workflows",
-    "testing", "decisions", "templates",
+    "generic", "architectures", "languages", "frameworks",
+    "profiles", "templates",
 })
 ALLOWED_FILES = frozenset({"GOVERNANCE.md"})
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
@@ -231,8 +231,7 @@ def check(repo: Path, manifest: dict) -> None:
     print(f"OK: {len(lock['files'])} pinned standard files verified")
 
 
-def sync(repo: Path, manifest: dict, source: Path) -> None:
-    previous = load_lock(repo)
+def source_reader(manifest: dict, source: Path):
     def read_source(module: str) -> bytes:
         # Read the pinned commit, never the working tree of the source clone.
         ref = manifest["ref"]
@@ -244,7 +243,23 @@ def sync(repo: Path, manifest: dict, source: Path) -> None:
             check=True, capture_output=True,
         ).stdout
 
-    source_data = resolve_modules(manifest["modules"], read_source)
+    return read_source
+
+
+def verify_source(repo: Path, manifest: dict, source: Path) -> None:
+    """Compare the lockfile with the pinned commit, so that editing both copies is caught."""
+    files = load_lock(repo)["files"]
+    content = resolve_modules(manifest["modules"], source_reader(manifest, source))
+    pinned = expected_lock(manifest, content)["files"]
+    wrong = sorted(p for p in set(files) | set(pinned) if files.get(p) != pinned.get(p))
+    if wrong:
+        raise SyncError(f"Standards differ from the pinned commit: {wrong}")
+    print("OK: standards match the pinned commit")
+
+
+def sync(repo: Path, manifest: dict, source: Path) -> None:
+    previous = load_lock(repo)
+    source_data = resolve_modules(manifest["modules"], source_reader(manifest, source))
 
     target_root = repo / DESTINATION
     # Every path this run writes or removes, checked before the first change.
@@ -286,8 +301,8 @@ def sync(repo: Path, manifest: dict, source: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, help="Local consumer repository directory")
-    parser.add_argument("--source", help="Local clone at the pinned commit (default: fetch)")
-    parser.add_argument("--check", action="store_true", help="Offline manifest/lock verification")
+    parser.add_argument("--source", help="Local clone at the pinned commit (default: fetch); with --check, compare against it")
+    parser.add_argument("--check", action="store_true", help="Offline verification of the copies")
     args = parser.parse_args(argv)
     repo = Path(args.repo).expanduser().resolve()
     try:
@@ -296,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
         manifest = read_manifest(repo)
         if args.check:
             check(repo, manifest)
+            if args.source:
+                verify_source(repo, manifest, resolve_source(manifest, args.source, None))
         else:
             from contextlib import ExitStack
             with ExitStack() as stack:
