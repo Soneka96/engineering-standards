@@ -25,3 +25,4 @@ What projects get from each version of these standards.
 - A rule other projects could use goes in the shared standards.
 - Rules against obvious waste, and a performance check in reviews.
 - Agents skip a pull request only when the developer says so for that change.
+- A task needs nothing that happens after its merge, such as tagging or publishing.
