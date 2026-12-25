@@ -13,6 +13,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 5. Record specific exceptions in `ai/project/exceptions.md` or local ADRs. Never delete conflicting rules silently.
 6. Run `python tooling/sync.py --repo PATH --check` and add it to CI before merging the adoption PR.
 7. Run `python tooling/check_docs.py --repo PATH` to check changelog shape (DOC-005, DOC-006).
+8. Run `python tooling/check_tasks.py --repo PATH` to check the task register and files (GIT-005, GIT-010).
 
 ## Running the checks in CI
 
@@ -30,6 +31,7 @@ The sync copies rules, not tools. CI checks out this repository at the commit pi
     python-version: '3.11'
 - run: python .standards-tool/tooling/sync.py --repo . --check --source .standards-tool
 - run: python .standards-tool/tooling/check_docs.py --repo .
+- run: python .standards-tool/tooling/check_tasks.py --repo .
 ```
 
 ## Running the synchronization tool

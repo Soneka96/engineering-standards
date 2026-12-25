@@ -18,6 +18,8 @@ What projects get from each version of these standards.
 - The sync check can compare copies with the pinned commit.
 - NeoForge mods can log another mod's error and keep the server running.
 - Performance is measured only on request, on an idle machine with matching settings.
-- Performance baselines live in `docs/performance.md`, with their commit, machine and command.
+- Performance results live in task files, with their commit, machine and command.
+- Every task has a status in the register and its own file.
+- A check for the task register and task files.
 - Rules against obvious waste, and a performance check in reviews.
 - Agents skip a pull request only when the developer says so for that change.

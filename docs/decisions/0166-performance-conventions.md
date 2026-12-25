@@ -1,6 +1,6 @@
 # ADR-0166: Performance conventions
 
-**Status:** Accepted by owner, 2026-12-25.
+**Status:** Accepted by owner, 2026-12-25. [ADR-0167](0167-task-files.md) replaces the Records row.
 
 | Topic | Decision | Why |
 |---|---|---|
