@@ -101,6 +101,14 @@ class CheckPythonTests(unittest.TestCase):
         found = self.problems({"pkg/logging.py": mine, "mine.py": sub})
         self.assertIn("mine.py:7: emit has no doc string (STYLE-001)", found)
 
+    def test_a_script_folder_neighbour_wins_over_the_standard_library_name(self):
+        base = 'class Base:\n    """b"""\n\n    def run(self):\n        """r"""\n'
+        sub = 'from queue import Base\n\n\nclass Sub(Base):\n    """s"""\n\n    def run(self):\n        pass\n'
+        files = {"tools/queue.py": base, "tools/sub.py": sub}
+        self.assertEqual([p for p in self.problems(files) if "run has" in p], [])
+        files["tools/__init__.py"] = ""
+        self.assertIn("tools/sub.py:7: run has no doc string (STYLE-001)", self.problems(files))
+
 
 if __name__ == "__main__":
     unittest.main()
