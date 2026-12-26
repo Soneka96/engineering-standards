@@ -7,6 +7,7 @@
 | Feature | A product area listed by the owner; smaller things are folders inside one. Replaces ADR-0171. | The one-sentence test let almost any capability pass. |
 | Shared code | Only code that would work unchanged in another project. | Product code gathered in `shared/`. |
 | Java names | A class name ends with its type, and its folder is the plural of the type. | A folder tree showed neither what a class is nor what it affects. |
+| Mod types | A mod also has `Menu`, `Codec` and `Registry`. | Menus, saved forms and registrations fit no other type. |
 | Constants | One holder class with a nested class for each area. | One file for each area grew into many files. |
 | Visibility | Folders of one feature use `public`; imports keep the feature boundary. | Java package visibility does not cross subfolders. |
 

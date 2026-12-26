@@ -136,5 +136,8 @@ These add to JAVA-007.
 | `Item`, `Block`, `Command` | The game thing of that name |
 | `Payload` | A network message |
 | `Slice` | Registers one feature or part |
+| `Menu` | The game's inventory menu |
+| `Codec` | How something is saved or sent |
+| `Registry` | Registers things, or holds what others add |
 | `Screen`, `Widget`, `Renderer` | What the player sees |
 | `Mixin`, `Accessor` | Code injected into the game's classes |
