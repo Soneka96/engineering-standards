@@ -86,6 +86,21 @@ class CheckPythonTests(unittest.TestCase):
         self.assertEqual(self.problems({"status.py": status, "core/constants/economy.py": status}), [])
         enumerator = status.replace("(Enum)", "(Enumerator)")
         self.assertIn("not named after", self.problems({"core/constants/economy.py": enumerator})[0])
+    def test_the_java_hook_files_are_not_the_projects_code(self):
+        bare = 'def f():\n    pass\n'
+        self.assertEqual(self.problems({"gradle/standards/pre_commit.py": bare}), [])
+        self.assertEqual(len(self.problems({"gradle/other.py": bare})), 1)
+
+    def test_an_enum_built_on_a_project_enum_is_still_an_enum(self):
+        code = 'class Named(Enum):\n    """n"""\n\n\nclass Color(Named):\n    """c"""\n'
+        self.assertEqual(self.problems({"kinds.py": code}), [])
+
+    def test_a_standard_library_import_is_not_taken_for_a_project_file(self):
+        mine = 'class Handler:\n    """h"""\n\n    def emit(self):\n        """e"""\n'
+        sub = 'from logging import Handler\n\n\nclass Mine(Handler):\n    """m"""\n\n    def emit(self):\n        pass\n'
+        found = self.problems({"pkg/logging.py": mine, "mine.py": sub})
+        self.assertIn("mine.py:7: emit has no doc string (STYLE-001)", found)
+
 
 if __name__ == "__main__":
     unittest.main()

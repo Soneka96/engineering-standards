@@ -141,6 +141,29 @@ class InstallTests(Repo):
             install.install(self.root, ROOT)
         self.assertFalse((self.root / ".git/hooks/pre-commit").exists())
 
+    def test_java_rule_files_without_the_profile_still_get_the_java_hook(self):
+        self.select("languages/java.md", "frameworks/neoforge.md")
+        install.install(self.root, ROOT)
+        self.assertTrue((self.root / "gradle/standards/pre_commit.py").is_file())
+
+    def test_a_recorded_commit_that_differs_from_a_pinned_one_is_refused(self):
+        lock = self.root / "ai/standards.lock.json"
+        lock.parent.mkdir()
+        lock.write_text(json.dumps({"ref": self.ref, "commit": "0" * 40}))
+        with self.assertRaises(SystemExit):
+            install.install(self.root, ROOT)
+        lock.write_text(json.dumps({"ref": "main", "commit": self.ref}))
+        with self.assertRaises(SystemExit):
+            install.install(self.root, ROOT)
+        lock.write_text(json.dumps({"ref": self.ref, "commit": self.ref}))
+        install.install(self.root, ROOT)
+
+    def test_the_python_hook_leaves_the_java_hook_files_alone(self):
+        adapter = json.loads((ROOT / "tooling/hooks/python.json").read_text())
+        self.assertEqual(hook.wanted(adapter, ["gradle/standards/pre_commit.py", "a.py"]), ["a.py"])
+        self.assertEqual(hook.arguments(self.root, ["mypy", "{mypy_target}"], []),
+                         ["mypy", ".", "--exclude", "gradle/standards/"])
+
 
 class CheckAllTests(Repo):
     def test_all_checks_tracked_files_and_rewrites_none(self):
@@ -154,9 +177,9 @@ class CheckAllTests(Repo):
 
     def test_mypy_gets_a_target_only_when_the_project_names_none(self):
         command = ["mypy", "{mypy_target}"]
-        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", ".", "--exclude", "gradle/standards/"])
         self.write("pyproject.toml", "[tool.mypy]\nstrict = true\n")
-        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", ".", "--exclude", "gradle/standards/"])
         self.write("pyproject.toml", '[tool.mypy]\nfiles = ["src"]\n')
         self.assertEqual(hook.arguments(self.root, command, []), ["mypy"])
 

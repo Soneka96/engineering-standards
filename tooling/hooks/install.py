@@ -37,7 +37,7 @@ PYTHON = Stack(pathlib.Path(".standards-hooks"), {
     "tooling/check_python.py": "check_python.py",
 })
 PYTHON_MODULES = {"profiles/python-tool.md", "profiles/minecraft-modpack.md"}
-JAVA_MODULES = {"profiles/java-neoforge.md"}
+JAVA_MODULES = {"profiles/java-neoforge.md", "languages/java.md", "frameworks/neoforge.md"}
 STACKS = ((JAVA_MODULES, JAVA), (PYTHON_MODULES, PYTHON))
 SHA = re.compile(r"[0-9a-f]{40}")
 
@@ -56,13 +56,20 @@ def stacks_of(repo):
 
 
 def commit_of(repo):
-    """The standards commit this project has: the one sync recorded, or the pinned one before a sync."""
+    """The standards commit this project has: the one sync recorded, or the pinned one before a sync.
+
+    Raises when the record was made for another `ref` than the manifest now has.
+    """
+    ref = manifest(repo)["ref"]
     lock = repo / "ai" / "standards.lock.json"
-    recorded = json.loads(lock.read_text(encoding="utf-8")).get("commit") if lock.is_file() else None
-    ref = recorded or manifest(repo)["ref"]
-    if not SHA.fullmatch(ref):
+    record = json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {}
+    recorded = record.get("commit")
+    if recorded and (record.get("ref", ref) != ref or (SHA.fullmatch(ref) and recorded != ref)):
+        raise SystemExit("ERROR: the manifest changed since the last sync; run sync.py first")
+    commit = recorded or ref
+    if not SHA.fullmatch(commit):
         raise SystemExit("ERROR: no recorded standards commit; run sync.py first")
-    return ref
+    return commit
 
 
 def hook_script(stacks):
