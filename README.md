@@ -82,6 +82,14 @@ The [adoption guide](docs/adoption.md) covers existing projects, CI and updates.
 | Work on this repository | [Development](docs/development.md) |
 | See what is missing | [Roadmap](docs/roadmap.md) |
 
+## Python commit hook
+
+The hook formats the staged Python files with `ruff`, then runs `ruff check` and `mypy`.
+
+1. Pin a Python profile in the project's manifest.
+2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
+3. In CI, run `install.py --repo . --check`.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The rules contain no customer data, secrets or private project details.

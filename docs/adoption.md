@@ -64,6 +64,14 @@ The hook formats the staged Java files and compiles with Error Prone before each
 3. Format the whole code base once with `./gradlew spotlessApply`, in its own commit.
 4. In CI, run `install.py --repo . --check`. `./gradlew build` already checks the formatting.
 
+## Python commit hook
+
+The hook formats the staged Python files with `ruff`, then runs `ruff check` and `mypy` from the project's `.venv`.
+
+1. Pin a Python profile in the manifest.
+2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
+3. In CI, run `install.py --repo . --check`.
+
 ## Version update
 
 Change the pinned ref, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.

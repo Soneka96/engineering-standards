@@ -77,6 +77,25 @@ class PreCommitTests(Repo):
         self.assertEqual(hook.main(self.root, dict(ADAPTER, format=["missing-tool"])), 0)
 
 
+class CommandTests(Repo):
+    def test_a_files_list_argument_becomes_one_argument_for_each_file(self):
+        filled = hook.arguments(self.root, ["tool", "{files...}"], ["a.py", "b.py"])
+        self.assertEqual(filled, ["tool", "a.py", "b.py"])
+
+    def test_excluded_folders_are_left_alone(self):
+        (self.root / "ai").mkdir()
+        self.write("ai/x.py", "x\n")
+        self.git("add", ".")
+        adapter = {"suffix": ".py", "exclude": ["ai/"], "format": ["missing-tool"], "check": ["missing-tool"]}
+        self.assertEqual(hook.main(self.root, adapter), 0)
+
+    def test_the_second_check_does_not_run_after_the_first_fails(self):
+        marker = "import pathlib; pathlib.Path('ran').write_text('x')"
+        commands = [[sys.executable, "-c", "raise SystemExit(1)"], [sys.executable, "-c", marker]]
+        self.assertEqual(hook.run(self.root, commands, []), 1)
+        self.assertFalse((self.root / "ran").exists())
+
+
 class InstallTests(Repo):
     def setUp(self):
         super().setUp()
@@ -95,6 +114,15 @@ class InstallTests(Repo):
         self.write("gradle/standards/adapter.json", "{}")
         with self.assertRaises(SystemExit):
             install.check(self.root, ROOT)
+
+    def test_a_python_profile_gets_the_python_adapter(self):
+        ref = json.loads((self.root / ".engineering-standards.json").read_text())["ref"]
+        self.write(".engineering-standards.json", json.dumps({"ref": ref, "modules": ["profiles/python-tool.md"]}))
+        install.install(self.root, ROOT)
+        install.check(self.root, ROOT)
+        adapter = json.loads((self.root / ".standards-hooks/adapter.json").read_text())
+        self.assertEqual(adapter["suffix"], ".py")
+        self.assertIn(".standards-hooks/pre_commit.py", (self.root / ".git/hooks/pre-commit").read_text())
 
 
 if __name__ == "__main__":

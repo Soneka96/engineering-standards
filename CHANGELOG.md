@@ -28,3 +28,4 @@ What projects get from each version of these standards.
 - A task needs nothing that happens after its merge, such as tagging or publishing.
 - A Minecraft modpack profile, with Python rules.
 - A profile for Python tools.
+- A commit hook for Python that formats, lints and type-checks.
