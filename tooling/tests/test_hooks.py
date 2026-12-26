@@ -161,8 +161,6 @@ class InstallTests(Repo):
     def test_the_python_hook_leaves_the_java_hook_files_alone(self):
         adapter = json.loads((ROOT / "tooling/hooks/python.json").read_text())
         self.assertEqual(hook.wanted(adapter, ["gradle/standards/pre_commit.py", "a.py"]), ["a.py"])
-        self.assertEqual(hook.arguments(self.root, ["mypy", "{mypy_target}"], []),
-                         ["mypy", ".", "--exclude", "gradle/standards/"])
 
 
 class CheckAllTests(Repo):
@@ -177,11 +175,19 @@ class CheckAllTests(Repo):
 
     def test_mypy_gets_a_target_only_when_the_project_names_none(self):
         command = ["mypy", "{mypy_target}"]
-        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", ".", "--exclude", "gradle/standards/"])
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
         self.write("pyproject.toml", "[tool.mypy]\nstrict = true\n")
-        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", ".", "--exclude", "gradle/standards/"])
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
         self.write("pyproject.toml", '[tool.mypy]\nfiles = ["src"]\n')
         self.assertEqual(hook.arguments(self.root, command, []), ["mypy"])
+
+    def test_mypy_leaves_the_java_hook_out_with_or_without_a_target(self):
+        command = ["mypy", "{mypy_target}"]
+        (self.root / "gradle/standards").mkdir(parents=True)
+        excluded = ["--exclude", "gradle/standards/"]
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", ".", *excluded])
+        self.write("pyproject.toml", '[tool.mypy]\nfiles = "."\n')
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", *excluded])
 
 
 if __name__ == "__main__":
