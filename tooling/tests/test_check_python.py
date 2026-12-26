@@ -40,6 +40,11 @@ class CheckPythonTests(unittest.TestCase):
         test = 'class XTests:\n    """x"""\n\n    def setUp(self):\n        pass\n\n    def test_it(self):\n        pass\n'
         self.assertEqual(self.problems({"base.py": base, "child.py": child, "tests/test_x.py": test}), [])
 
+    def test_every_dataclass_field_needs_a_comment(self):
+        head = '@dataclass\nclass A:\n    """a"""\n\n'
+        found = self.problems({"a.py": head + "    x: int\n    y: int  # why\n    # also why\n    z: int\n"})
+        self.assertEqual(found, ["a.py:5: A.x has no comment (STYLE-001)"])
+
 
 if __name__ == "__main__":
     unittest.main()
