@@ -26,3 +26,11 @@ What projects get from each version of these standards.
 - Rules against obvious waste, and a performance check in reviews.
 - Agents skip a pull request only when the developer says so for that change.
 - A task needs nothing that happens after its merge, such as tagging or publishing.
+- A Minecraft modpack profile, with Python rules.
+- A profile for Python tools.
+- A commit hook for Python that formats, lints and type-checks.
+- Comments for every function and data field, one class per file, files named after it, with a check.
+- A project can follow a standards branch; its lockfile records the commit.
+- A project with Java and Python gets both commit hooks.
+- A hook mode that checks every file, for CI.
+- A more specific rule overrides a more general one.

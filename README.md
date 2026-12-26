@@ -82,6 +82,10 @@ The [adoption guide](docs/adoption.md) covers existing projects, CI and updates.
 | Work on this repository | [Development](docs/development.md) |
 | See what is missing | [Roadmap](docs/roadmap.md) |
 
+## Python commit hook
+
+The hook formats the staged Python files with `ruff`, then runs `ruff check`, `mypy` and the comment check. [Set it up](docs/adoption.md#python-commit-hook), including the two lines CI needs.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The rules contain no customer data, secrets or private project details.

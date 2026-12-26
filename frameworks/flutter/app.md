@@ -72,7 +72,7 @@ expect(middleware, isA<UserMiddleware>());
 
 **FLUTTER-008 — Feature actions and test doubles (MUST).**
 
-In addition to STYLE-003: a feature's typed Redux action classes are grouped in its `<feature>.actions.dart` file, and test-only Mocktail mocks/fakes live in their owning test source.
+Overrides STYLE-003 and STYLE-010: a feature's typed Redux action classes are grouped in its `<feature>.actions.dart` file, and test-only Mocktail mocks/fakes live in their owning test source.
 
 ```text
 user.actions.dart → GetUserAction, GetUserSuccessAction, GetUserFailAction
