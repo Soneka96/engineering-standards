@@ -20,8 +20,13 @@ Only what Python does differently.
 - Indent with four spaces. Do not use wildcard imports.
 - Code is importable as packages. Do not edit `sys.path` to reach it.
 - Shared constants and enums live in `core/constants/` (STYLE-004).
+- One module may hold a family of small value types, such as the variants of one record. This narrows STYLE-003.
 
-**PY-004 — Doc strings (MUST).** Write the doc comments of STYLE-001 as doc strings.
+**PY-004 — Doc strings (MUST).**
+- Write the doc comments of STYLE-001 as doc strings.
+- An overriding method needs none when the method it overrides is documented.
+- A test class has its group name, and a test method needs none.
+- The fields of a dataclass are documented in the class doc string when their names do not say enough.
 
 **PY-005 — Command line tools (MUST).**
 - A tool has a `main()` function behind `if __name__ == "__main__":`.
@@ -42,3 +47,25 @@ Only what Python does differently.
 - Format and lint with `ruff`.
 - Check types with `mypy`.
 - CI fails on a finding.
+
+**PY-009 — Classes and contracts (MUST).**
+- Behaviour with dependencies lives in a class that receives them in its constructor.
+- A feature reaches an external system, such as a file format or a service, through a `typing.Protocol`.
+- Inherit only for a data contract, where each subclass describes its own data.
+- A pure function with no state stays a function.
+
+```python
+class ReportWriter(Protocol):
+    """Where a finished report goes."""
+
+    def write(self, report: Report) -> None:
+        """Store the report."""
+
+
+class ReportBuilder:
+    """Builds a report and hands it to its writer."""
+
+    def __init__(self, writer: ReportWriter) -> None:
+        """Use `writer` for every report."""
+        self.writer = writer
+```

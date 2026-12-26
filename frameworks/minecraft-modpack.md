@@ -16,7 +16,7 @@ Only what a Minecraft modpack forces.
 - CI fails a release that bundles a jar.
 
 **PACK-003 — Repository layout (MUST).**
-- Organize tools and tests by what the pack offers, not by file type.
+- A pack holds content. Organize it by what the pack offers, not by file type.
 - `pack/` keeps the paths the game and the mods require. Do not reorganize it.
 - Create a folder only when it has content.
 
@@ -27,15 +27,13 @@ pack/
   overrides/              what ships, in the paths each mod reads
 tools/
   features/               what the pack offers, one folder each
-    economy/              values, prices, loop checks
+    economy/              values and prices
     progression/          quests and rewards
     places/               buildings, residents, loot
     shops/
     interface/            menus, textures, art
-  integrations/           one folder for each mod, named by its mod id
-    <mod_id>/             reads that mod's data and writes its files
-  shared/                 ids, registry, files, game instances
-  checks/                 verification and release checks
+  core/                   paths and constants of this pack
+  build.py                hands the content to Packwright
 data/                     committed dumps of the pinned mod set
 tests/                    mirrors tools/
 docs/
@@ -44,13 +42,12 @@ test/                     game instances, ignored by Git
 cache/                    downloaded mods, ignored by Git
 ```
 
-**PACK-016 — Features and integrations (MUST).**
-- A feature holds the pack's content and numbers.
-- Only an integration knows a mod's file formats, commands and ids.
-- A feature hands typed values to an integration, which writes the files.
+**PACK-016 — Content and integrations (MUST).**
+- A feature of the pack holds content and numbers, and hands typed values to Packwright.
+- A feature names the ids of the items, creatures and places it uses.
+- Only an integration in Packwright knows a mod's file formats and commands.
 - An integration holds no pack numbers or story content.
 - A feature does not import another feature's internals.
-- A maintainer's own mod gets an integration like any other mod.
 
 **PACK-004 — Generated files (MUST).**
 - A generated file is committed and never edited by hand.
@@ -94,3 +91,8 @@ cache/                    downloaded mods, ignored by Git
 - Record the source and licence of each one.
 
 **PACK-015 — Clean install (MUST).** Before a release, install the release archive on a new client and a new server and start a new world.
+
+**PACK-017 — Build with Packwright (MUST).**
+- Resolve, lock, check and package the pack with [Packwright](https://github.com/CubloomMods/Packwright).
+- Code that would work for any pack belongs in Packwright. The pack holds its content and a script that calls it.
+- CI pins the Packwright commit it uses.

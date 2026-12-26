@@ -27,3 +27,4 @@ What projects get from each version of these standards.
 - Agents skip a pull request only when the developer says so for that change.
 - A task needs nothing that happens after its merge, such as tagging or publishing.
 - A Minecraft modpack profile, with Python rules.
+- A profile for Python tools.

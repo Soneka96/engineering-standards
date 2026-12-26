@@ -6,15 +6,21 @@
 |---|---|---|
 | Scope | A profile for Minecraft modpacks, not modpacks in general. | Only Minecraft packs give evidence; other games handle load order and files differently. |
 | Python | A language file, separate from the modpack rules. | Other Python tools can use it alone. |
-| Layout | Features hold content; one integration per mod knows that mod's formats. | A breaking change in a mod stays in one folder. |
+| Layout | A pack holds content; Packwright holds one integration per mod. | A breaking change in a mod stays in one folder, for every pack. |
+| Small types | A module may hold a family of small value types. | One file for each tiny record adds navigation and no clarity. |
+| Doc strings | Overrides and test methods need none. | The overridden method and the test name already say it. |
+| Commit hook | The shared hook gets a Python adapter. | HOOK-001 asks for one for each stack. |
 | Checks | `ruff` and `mypy`. | One linter and formatter, and a type check. |
+| Python tools | A second profile without the modpack rules. | A build tool is not a pack and ships no mods. |
+| Classes | Constructor dependencies and `Protocol` contracts; inheritance only for data. | It keeps ENG-003 concrete in Python and lets tests hand in fakes. |
+| Build tool | Packs build with Packwright, and shared code lives there. | One home for code any pack can use. |
 
 ## Consequences
 
 - The pilot pack adopts the rules on a branch, and the rules change until they fit.
-- The pull request for these rules opens after that pack branch is merged.
-- A commit hook for Python does not exist yet.
+- The pull request for these rules opens first, then Packwright's, then the pack's.
+- Existing Python projects adopt the hook with `tooling/hooks/install.py`.
 
 ## Related
 
-`PY-001` to `PY-008`, `PACK-001` to `PACK-016`.
+`PY-001` to `PY-009`, `PACK-001` to `PACK-017`.

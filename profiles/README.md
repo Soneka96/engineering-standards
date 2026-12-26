@@ -43,5 +43,6 @@ Choose one profile for each kind of code.
 - [C++ / native integration](cpp-native.md): native hosts and adapters.
 - [Java + NeoForge mod](java-neoforge.md).
 - [Minecraft modpack](minecraft-modpack.md): pack content and its Python tooling.
+- [Python tool](python-tool.md): command line tools and libraries.
 
 A kind of code with no profile here, such as a Dart backend, has no shared architecture yet.
