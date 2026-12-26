@@ -100,7 +100,11 @@ class InstallTests(Repo):
     def setUp(self):
         super().setUp()
         ref = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        self.write(".engineering-standards.json", json.dumps({"ref": ref}))
+        self.ref = ref
+        self.select("profiles/java-neoforge.md")
+
+    def select(self, *modules):
+        self.write(".engineering-standards.json", json.dumps({"ref": self.ref, "modules": list(modules)}))
 
     def test_keeps_a_hook_it_did_not_write(self):
         (self.root / ".git/hooks/pre-commit").write_text("#!/bin/sh\necho mine\n")
@@ -116,13 +120,45 @@ class InstallTests(Repo):
             install.check(self.root, ROOT)
 
     def test_a_python_profile_gets_the_python_adapter(self):
-        ref = json.loads((self.root / ".engineering-standards.json").read_text())["ref"]
-        self.write(".engineering-standards.json", json.dumps({"ref": ref, "modules": ["profiles/python-tool.md"]}))
+        self.select("profiles/python-tool.md")
         install.install(self.root, ROOT)
         install.check(self.root, ROOT)
         adapter = json.loads((self.root / ".standards-hooks/adapter.json").read_text())
         self.assertEqual(adapter["suffix"], ".py")
         self.assertIn(".standards-hooks/pre_commit.py", (self.root / ".git/hooks/pre-commit").read_text())
+
+    def test_two_profiles_get_both_hooks(self):
+        self.select("profiles/java-neoforge.md", "profiles/python-tool.md")
+        install.install(self.root, ROOT)
+        install.check(self.root, ROOT)
+        script = (self.root / ".git/hooks/pre-commit").read_text()
+        self.assertIn("gradle/standards/pre_commit.py", script)
+        self.assertIn(".standards-hooks/pre_commit.py", script)
+
+    def test_a_profile_without_an_adapter_installs_nothing(self):
+        self.select("profiles/flutter.md")
+        with self.assertRaises(SystemExit):
+            install.install(self.root, ROOT)
+        self.assertFalse((self.root / ".git/hooks/pre-commit").exists())
+
+
+class CheckAllTests(Repo):
+    def test_all_checks_tracked_files_and_rewrites_none(self):
+        self.write("A.java", "a\n")
+        self.git("add", ".")
+        adapter = dict(ADAPTER, verify=[sys.executable, "-c", "raise SystemExit(1)"])
+        self.assertEqual(hook.main(self.root, adapter, everything=True), 1)
+        self.assertEqual((self.root / "A.java").read_text(), "a\n")
+        passing = dict(ADAPTER, verify=[sys.executable, "-c", ""])
+        self.assertEqual(hook.main(self.root, passing, everything=True), 0)
+
+    def test_mypy_gets_a_target_only_when_the_project_names_none(self):
+        command = ["mypy", "{mypy_target}"]
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
+        self.write("pyproject.toml", "[tool.mypy]\nstrict = true\n")
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy", "."])
+        self.write("pyproject.toml", '[tool.mypy]\nfiles = ["src"]\n')
+        self.assertEqual(hook.arguments(self.root, command, []), ["mypy"])
 
 
 if __name__ == "__main__":

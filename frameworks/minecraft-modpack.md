@@ -96,4 +96,5 @@ cache/                    downloaded mods, ignored by Git
 **PACK-017 — Build with Packwright (MUST).**
 - Resolve, lock, check and package the pack with [Packwright](https://github.com/CubloomMods/Packwright).
 - Code that would work for any pack belongs in Packwright. The pack holds its content and a script that calls it.
-- CI pins the Packwright commit it uses.
+- The pack records the Packwright commit it builds with, and CI uses that commit.
+- `packwright update` moves it to the head of the branch the pack follows.

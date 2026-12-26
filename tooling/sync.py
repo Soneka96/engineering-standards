@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Distribute selected version-pinned engineering standards to a consumer repo.
 
+The manifest's `ref` is a commit or a branch. The lockfile records the exact commit that was synced, and
+`--check` verifies against that commit, so following a branch changes nothing until the next sync.
+
 Only ai/standards/ and ai/standards.lock.json are managed. Project instructions
 and project rules are never automatically rewritten.
 """
@@ -27,6 +30,7 @@ ALLOWED_ROOTS = frozenset({
 })
 ALLOWED_FILES = frozenset({"GOVERNANCE.md"})
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
+BRANCH_PATTERN = re.compile(r"(?!-)(?!.*\.\.)[A-Za-z0-9._/-]+\Z")
 REQUIRES_PATTERN = re.compile(r"^[ \t]*<!-- standards-requires:[ \t]*(.*?)[ \t]*-->[ \t]*$")
 MAX_RESOLVED_MODULES = 512
 REPOSITORY_PATTERN = re.compile(
@@ -74,8 +78,8 @@ def read_manifest(repo: Path) -> dict:
     url, ref, modules = data["repository"], data["ref"], data["modules"]
     if not isinstance(url, str) or not REPOSITORY_PATTERN.fullmatch(url):
         raise SyncError("repository must be a public GitHub HTTPS repository URL")
-    if not isinstance(ref, str) or not SHA_PATTERN.fullmatch(ref):
-        raise SyncError("ref must be a full lowercase 40-character commit SHA")
+    if not isinstance(ref, str) or not BRANCH_PATTERN.fullmatch(ref):
+        raise SyncError("ref must be a branch name or a full lowercase 40-character commit SHA")
     if not isinstance(modules, list) or not modules or len(modules) != len(set(map(str, modules))):
         raise SyncError("modules must be a nonempty list without duplicates")
     for module in modules:
@@ -124,19 +128,34 @@ def run_git(*args: str) -> str:
     return result.stdout.strip()
 
 
-def resolve_source(manifest: dict, source_arg: str | None, stack: object) -> Path:
+def resolve_commit(ref: str, source: Path) -> str:
+    """The commit a manifest ref means in the source clone; a branch is taken from `origin` when it has one."""
+    if SHA_PATTERN.fullmatch(ref):
+        return ref
+    for name in (f"refs/remotes/origin/{ref}", f"refs/heads/{ref}"):
+        try:
+            return run_git("-C", str(source), "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}")
+        except SyncError:
+            continue
+    raise SyncError(f"No branch {ref!r} in {source}")
+
+
+def resolve_source(manifest: dict, source_arg: str | None, stack: object, commit: str | None = None) -> Path:
+    """The clone to read from. With `commit`, or a pinned SHA, a given clone must have it checked out."""
     if source_arg is None:
         temp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         run_git("clone", "--quiet", manifest["repository"], str(temp / "source"))
         source = temp / "source"
-        run_git("-C", str(source), "checkout", "--quiet", "--detach", manifest["ref"])
+        wanted = commit or resolve_commit(manifest["ref"], source)
+        run_git("-C", str(source), "checkout", "--quiet", "--detach", wanted)
     else:
         source = Path(source_arg).expanduser().resolve()
     if not source.is_dir():
         raise SyncError(f"Missing standards source: {source}")
+    expected = commit or (manifest["ref"] if SHA_PATTERN.fullmatch(manifest["ref"]) else None)
     head = run_git("-C", str(source), "rev-parse", "HEAD")
-    if head != manifest["ref"]:
-        raise SyncError(f"Source HEAD {head} differs from pinned ref {manifest['ref']}")
+    if expected and head != expected:
+        raise SyncError(f"Source HEAD {head} differs from pinned commit {expected}")
     return source
 
 
@@ -182,11 +201,12 @@ def resolve_modules(roots: list[str], reader) -> dict[str, bytes]:
     return dict(sorted(result.items()))
 
 
-def expected_lock(manifest: dict, content_by_path: dict[str, bytes]) -> dict:
+def expected_lock(manifest: dict, commit: str, content_by_path: dict[str, bytes]) -> dict:
     return {
-        "schema": 2,
+        "schema": 3,
         "repository": manifest["repository"],
         "ref": manifest["ref"],
+        "commit": commit,
         "modules": manifest["modules"],
         "resolved_modules": sorted(content_by_path),
         "files": {p: digest(data) for p, data in sorted(content_by_path.items())},
@@ -198,7 +218,10 @@ def check(repo: Path, manifest: dict) -> None:
     if lock is None:
         raise SyncError("Lockfile missing; run sync first")
     resolved = lock.get("resolved_modules")
-    if (lock.get("schema") != 2 or lock.get("repository") != manifest["repository"]
+    commit = lock.get("commit")
+    if (lock.get("schema") != 3
+            or not isinstance(commit, str) or not SHA_PATTERN.fullmatch(commit)
+            or (SHA_PATTERN.fullmatch(manifest["ref"]) and commit != manifest["ref"]) or lock.get("repository") != manifest["repository"]
             or lock.get("ref") != manifest["ref"]
             or lock.get("modules") != manifest["modules"]
             or not isinstance(resolved, list)
@@ -231,10 +254,9 @@ def check(repo: Path, manifest: dict) -> None:
     print(f"OK: {len(lock['files'])} pinned standard files verified")
 
 
-def source_reader(manifest: dict, source: Path):
+def source_reader(ref: str, source: Path):
     def read_source(module: str) -> bytes:
-        # Read the pinned commit, never the working tree of the source clone.
-        ref = manifest["ref"]
+        # Read the commit, never the working tree of the source clone.
         entry = run_git("-C", str(source), "ls-tree", ref, "--", module)
         if not entry.startswith(("100644 blob ", "100755 blob ")):
             raise SyncError(f"Missing or unsafe source module: {module}")
@@ -248,9 +270,10 @@ def source_reader(manifest: dict, source: Path):
 
 def verify_source(repo: Path, manifest: dict, source: Path) -> None:
     """Compare the lockfile with the pinned commit, so that editing both copies is caught."""
-    files = load_lock(repo)["files"]
-    content = resolve_modules(manifest["modules"], source_reader(manifest, source))
-    pinned = expected_lock(manifest, content)["files"]
+    lock = load_lock(repo)
+    files = lock["files"]
+    content = resolve_modules(manifest["modules"], source_reader(lock["commit"], source))
+    pinned = expected_lock(manifest, lock["commit"], content)["files"]
     wrong = sorted(p for p in set(files) | set(pinned) if files.get(p) != pinned.get(p))
     if wrong:
         raise SyncError(f"Standards differ from the pinned commit: {wrong}")
@@ -259,7 +282,8 @@ def verify_source(repo: Path, manifest: dict, source: Path) -> None:
 
 def sync(repo: Path, manifest: dict, source: Path) -> None:
     previous = load_lock(repo)
-    source_data = resolve_modules(manifest["modules"], source_reader(manifest, source))
+    commit = resolve_commit(manifest["ref"], source)
+    source_data = resolve_modules(manifest["modules"], source_reader(commit, source))
 
     target_root = repo / DESTINATION
     # Every path this run writes or removes, checked before the first change.
@@ -289,7 +313,7 @@ def sync(repo: Path, manifest: dict, source: Path) -> None:
             if old not in source_data:
                 (target_root / old).unlink()
 
-    lock = expected_lock(manifest, source_data)
+    lock = expected_lock(manifest, commit, source_data)
     (repo / LOCK).parent.mkdir(parents=True, exist_ok=True)
     (repo / LOCK).write_text(
         json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -301,7 +325,7 @@ def sync(repo: Path, manifest: dict, source: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, help="Local consumer repository directory")
-    parser.add_argument("--source", help="Local clone at the pinned commit (default: fetch); with --check, compare against it")
+    parser.add_argument("--source", help="Local clone of the standards (default: fetch); with --check, compare against it")
     parser.add_argument("--check", action="store_true", help="Offline verification of the copies")
     args = parser.parse_args(argv)
     repo = Path(args.repo).expanduser().resolve()
@@ -312,7 +336,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             check(repo, manifest)
             if args.source:
-                verify_source(repo, manifest, resolve_source(manifest, args.source, None))
+                commit = load_lock(repo)["commit"]
+                verify_source(repo, manifest, resolve_source(manifest, args.source, None, commit))
         else:
             from contextlib import ExitStack
             with ExitStack() as stack:

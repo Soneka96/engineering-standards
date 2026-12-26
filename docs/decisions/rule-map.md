@@ -59,20 +59,20 @@ Decision numbers that each rule cited in its text. Records in this folder hold t
 | PACK-014 | 169 |
 | PACK-015 | 169 |
 | PACK-016 | 169 |
-| PACK-017 | 169 |
+| PACK-017 | 169; 170 |
 | PROC-001 | 138A |
 | PROC-002 | 144; 144B revised at owner's explicit invitation, 156 |
 | PROC-003 | 141A |
 | PROC-004 | 140B |
-| PY-001 | 169 |
+| PY-001 | 169; 170 |
 | PY-002 | 169 |
-| PY-003 | 169 |
+| PY-003 | 169; 170 |
 | PY-004 | 169 |
 | PY-005 | 169 |
 | PY-006 | 169 |
 | PY-007 | 169 |
 | PY-008 | 169 |
-| PY-009 | 169 |
+| PY-009 | 169; 170 |
 | REACT-002 | 092A, 093A, 149 |
 | REACT-004 | 095, refined by 153 |
 | REDUX-001 | 090B, 091A |

@@ -153,6 +153,32 @@ class SyncTests(unittest.TestCase):
         self.manifest["ref"] = self.ref
         self.write_manifest()
 
+    def test_a_branch_ref_records_the_commit_and_checks_against_it(self):
+        branch = subprocess.check_output(
+            ["git", "-C", str(self.source), "branch", "--show-current"], text=True).strip()
+        first = self.ref
+        self.manifest["ref"] = branch
+        self.write_manifest()
+        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual(json.loads((self.consumer / sync.LOCK).read_text())["commit"], first)
+        (self.source / "generic/engineering.md").write_text("Newer rules\n")
+        self.commit_source()
+        self.manifest["ref"] = branch
+        self.write_manifest()
+        # The branch moved; the consumer still verifies against the commit it synced.
+        subprocess.run(["git", "-C", str(self.source), "checkout", "-q", first], check=True)
+        self.assertEqual(sync.main(["--repo", str(self.consumer), "--check",
+                                    "--source", str(self.source)]), 0)
+        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual((self.consumer / sync.DESTINATION / "generic/engineering.md").read_text(), "Newer rules\n")
+        self.assertEqual(json.loads((self.consumer / sync.LOCK).read_text())["commit"], self.ref)
+
+    def test_rejects_an_unsafe_or_unknown_branch(self):
+        for ref in ("--upload-pack=x", "a..b", "no-such-branch"):
+            self.manifest["ref"] = ref
+            self.write_manifest()
+            self.assertEqual(self.run_sync(), 1)
+
     def test_resolves_transitive_profile_dependencies(self):
         (self.source / "profiles/flutter").mkdir(parents=True)
         (self.source / "profiles/flutter.md").write_text(
@@ -165,7 +191,8 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(sync.main(["--repo", str(self.consumer),
                                     "--source", str(self.source)]), 0)
         lock = json.loads((self.consumer / sync.LOCK).read_text())
-        self.assertEqual(lock["schema"], 2)
+        self.assertEqual(lock["schema"], 3)
+        self.assertEqual(lock["commit"], self.ref)
         self.assertEqual(lock["modules"], ["profiles/flutter.md"])
         self.assertEqual(lock["resolved_modules"], [
             "architectures/dependencies.md", "profiles/flutter.md",

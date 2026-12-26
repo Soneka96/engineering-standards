@@ -84,11 +84,7 @@ The [adoption guide](docs/adoption.md) covers existing projects, CI and updates.
 
 ## Python commit hook
 
-The hook formats the staged Python files with `ruff`, then runs `ruff check` and `mypy`.
-
-1. Pin a Python profile in the project's manifest.
-2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
-3. In CI, run `install.py --repo . --check`.
+The hook formats the staged Python files with `ruff`, then runs `ruff check`, `mypy` and the comment check. [Set it up](docs/adoption.md#python-commit-hook), including the two lines CI needs.
 
 ## Licence
 

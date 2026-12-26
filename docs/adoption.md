@@ -6,7 +6,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Pilot workflow
 
-1. Select the profile for your code (it lists every layer you need) and pin the source's full commit SHA in a local `.engineering-standards.json`.
+1. Select the profile for your code (it lists every layer you need) and name a branch or a full commit SHA as `ref` in a local `.engineering-standards.json`.
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
@@ -17,14 +17,16 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 
 ## Running the checks in CI
 
-The sync copies rules, not tools. CI checks out this repository at the commit pinned in the manifest and runs the tools from there:
+The sync copies rules, not tools. CI checks out this repository at the commit recorded in `ai/standards.lock.json` and runs the tools from there:
 
 ```yaml
 - uses: actions/checkout@v4
+- id: standards
+  run: echo "commit=$(python3 -c 'import json; print(json.load(open("ai/standards.lock.json"))["commit"])')" >> "$GITHUB_OUTPUT"
 - uses: actions/checkout@v4
   with:
     repository: Soneka96/engineering-standards
-    ref: REPLACE_WITH_THE_PINNED_COMMIT_SHA
+    ref: ${{ steps.standards.outputs.commit }}
     path: .standards-tool
 - uses: actions/setup-python@v5
   with:
@@ -43,17 +45,21 @@ python tooling/sync.py --repo ../my-project --source .
 python tooling/sync.py --repo ../my-project --check
 ```
 
-From a consumer with a pinned manifest, use `--source /path/to/engineering-standards` or omit `--source` to fetch the exact commit via Git.
+From a consumer, use `--source /path/to/engineering-standards` or omit `--source` to fetch via Git. With a local clone, fetch it first: a branch is read from what the clone has.
 
-Sync reads the files of the pinned commit, not the working files of the source clone. Line-ending conversion by Git does not count as a modification.
+## Following a branch
 
-With `--source`, pointing at a clone checked out at the pinned commit, the check also compares the lockfile with that commit. Use it in CI.
+With `"ref": "main"`, sync takes the head of `main` and records that commit in the lockfile. CI keeps verifying against the recorded commit, so a change to the standards reaches a project only when it runs sync again.
+
+Sync reads the files of the recorded commit, not the working files of the source clone. Line-ending conversion by Git does not count as a modification.
+
+With `--source`, pointing at a clone checked out at the recorded commit, the check also compares the lockfile with that commit. Use it in CI.
 
 The check option is offline and checks that every managed local copy matches the lockfile and the **full resolved mandatory module set**. It does **not** check if a newer upstream version exists, run tests, or validate semantic compliance with rules.
 
 ## Updating older lockfiles
 
-The dependency resolver writes lockfile schema 2, which records manifest roots separately from the expanded resolved module set. Older schema-1 lockfiles are **not accepted by `--check`**; run the new sync command against the pinned source to regenerate and review the lock before CI verification.
+The lockfile schema is 3, which records the synced commit. Older lockfiles are **not accepted by `--check`**: run sync again and review the result.
 
 ## Java commit hook
 
@@ -62,19 +68,31 @@ The hook formats the staged Java files and compiles with Error Prone before each
 1. Add the Spotless and `net.ltgt.errorprone` plugins to `build.gradle`, then apply `java-format.gradle` and `java-analysis.gradle` from `gradle/standards/`.
 2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
 3. Format the whole code base once with `./gradlew spotlessApply`, in its own commit.
-4. In CI, run `install.py --repo . --check`. `./gradlew build` already checks the formatting.
+4. Commit `gradle/standards/`.
+5. In CI, run `python .standards-tool/tooling/hooks/install.py --repo . --source .standards-tool --check`. `./gradlew build` already checks the formatting.
 
 ## Python commit hook
 
-The hook formats the staged Python files with `ruff`, then runs `ruff check` and `mypy` from the project's `.venv`.
+The hook formats the staged Python files with `ruff`, then runs `ruff check`, `mypy` and the comment check. It uses the project's `.venv`, or else the Python that runs the hook.
 
-1. Pin a Python profile in the manifest.
-2. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
-3. In CI, run `install.py --repo . --check`.
+1. Select a Python profile in the manifest and run sync.
+2. Install `ruff` and `mypy` into that Python, with pinned versions in `pyproject.toml`.
+3. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.
+4. Commit `.standards-hooks/`.
+5. In CI, after installing the tools, run:
+
+```bash
+python .standards-tool/tooling/hooks/install.py --repo . --source .standards-tool --check
+python .standards-hooks/pre_commit.py --all
+```
+
+`--all` checks every tracked file and changes none. `mypy` checks the targets in your settings, or `.` when they name none.
+
+A project with both a Java and a Python profile gets both hooks.
 
 ## Version update
 
-Change the pinned ref, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
+Change the ref if it is a commit, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
 
 ## Supported limitations
 
