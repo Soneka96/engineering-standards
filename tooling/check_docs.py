@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check changelog shape and entry length (DOC-005, DOC-006)."""
+"""Check changelogs (DOC-005, DOC-006) and that agent entry points load themselves (DOC-008)."""
 import argparse
 import re
 import sys
@@ -8,6 +8,8 @@ from pathlib import Path
 GROUPS = {"Added", "Changed", "Fixed", "Removed"}
 RELEASE = re.compile(r"## \d+\.\d+\.\d+ - \d{4}-\d{2}-\d{2}")
 MAX_WORDS = 20
+# Where the answer rules sit: in a project that syncs them, and in the standards repository itself.
+ANSWERS = ("ai/standards/generic/answers.md", "generic/answers.md")
 SKIPPED = {".git", "node_modules", "build", ".dart_tool", ".standards-tool", "standards"}
 
 
@@ -55,6 +57,31 @@ def check_changelog(text: str) -> list[str]:
     return problems
 
 
+def imports(path: Path) -> set[str]:
+    """The `@path` lines of a file that an agent loads; a line inside a code block is only text."""
+    found, fenced = set(), False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.strip().startswith("@"):
+            found.add(line.strip()[1:])
+    return found
+
+
+def check_entry_points(repo: Path) -> list[str]:
+    """What keeps an agent from reading the index and the answer rules on its own."""
+    answers = next((name for name in ANSWERS if (repo / name).is_file()), None)
+    index, claude = repo / "AGENTS.md", repo / "CLAUDE.md"
+    if not answers or not index.is_file():
+        return []
+    problems = []
+    if answers not in imports(index):
+        problems.append(f"AGENTS.md: add a line '@{answers}' (DOC-008)")
+    if claude.is_file() and "AGENTS.md" not in imports(claude):
+        problems.append("CLAUDE.md: add a line '@AGENTS.md' (DOC-008)")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path("."))
@@ -65,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
         if not SKIPPED & set(path.relative_to(repo).parts)
         for problem in check_changelog(path.read_text(encoding="utf-8"))
     ]
-    print("\n".join(found) if found else "OK: changelogs follow DOC-005 and DOC-006")
+    found += check_entry_points(repo)
+    print("\n".join(found) if found else "OK: documents follow DOC-005, DOC-006 and DOC-008")
     return 1 if found else 0
 
 

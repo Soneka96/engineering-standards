@@ -1,5 +1,6 @@
 import importlib.util
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -45,6 +46,45 @@ class ChangelogTests(unittest.TestCase):
             with self.subTest(label):
                 self.assertTrue(check_docs.check_changelog(text))
 
+
+class EntryPointTests(unittest.TestCase):
+    def problems(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, content in files.items():
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            return check_docs.check_entry_points(Path(tmp))
+
+    def setUp(self):
+        self.files = {
+            "ai/standards/generic/answers.md": "Answers\n",
+            "AGENTS.md": "# Agents\n\n@ai/standards/generic/answers.md\n",
+            "CLAUDE.md": "# Claude\n\n@AGENTS.md\n",
+        }
+
+    def test_both_imports_pass(self):
+        self.assertEqual(self.problems(self.files), [])
+
+    def test_a_link_instead_of_an_import_is_reported(self):
+        self.files["CLAUDE.md"] = "Read [AGENTS.md](AGENTS.md).\n"
+        self.files["AGENTS.md"] = "[Answers](ai/standards/generic/answers.md)\n"
+        found = self.problems(self.files)
+        self.assertEqual(len(found), 2)
+
+    def test_an_import_inside_a_code_block_does_not_count(self):
+        self.files["CLAUDE.md"] = "```\n@AGENTS.md\n```\n"
+        self.assertEqual(len(self.problems(self.files)), 1)
+
+    def test_no_claude_file_needs_no_import_of_the_index(self):
+        del self.files["CLAUDE.md"]
+        self.assertEqual(self.problems(self.files), [])
+
+    def test_a_project_without_the_answer_rules_is_not_checked(self):
+        self.assertEqual(self.problems({"AGENTS.md": "# Agents\n", "CLAUDE.md": "Notes\n"}), [])
+
+    def test_this_repository_loads_its_own_answer_rules(self):
+        self.assertEqual(check_docs.check_entry_points(ROOT), [])
 
 if __name__ == "__main__":
     unittest.main()

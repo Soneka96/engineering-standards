@@ -34,3 +34,4 @@ What projects get from each version of these standards.
 - A project with Java and Python gets both commit hooks.
 - A hook mode that checks every file, for CI.
 - A more specific rule overrides a more general one.
+- Agents load the answer rules every session, and the documentation check fails without that.

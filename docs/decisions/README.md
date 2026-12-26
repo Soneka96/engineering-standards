@@ -57,6 +57,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0168: What a task may require](0168-task-conditions.md)
 - [0169: Minecraft modpack profile and Python rules](0169-minecraft-modpack-profile.md)
 - [0170: Follow a branch and record the commit](0170-follow-a-branch.md)
+- [0171: Entry points load themselves](0171-entry-points-load-themselves.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)

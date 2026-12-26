@@ -10,6 +10,7 @@ Before opting in, inventory local `AGENTS.md`, `CLAUDE.md`, workflow and archite
 2. Run sync (requires Python 3.11+ and Git when fetching the source remotely).
 3. Review generated `ai/standards/` files and `ai/standards.lock.json`.
 4. Update the project's `AGENTS.md` and `CLAUDE.md` manually to reference the selected local files. Keep local architecture under its own name (e.g. `docs/ARCHITECTURE.md`).
+   - `CLAUDE.md` holds the line `@AGENTS.md`, and `AGENTS.md` the line `@ai/standards/generic/answers.md` (DOC-008).
 5. Record specific exceptions in `ai/project/exceptions.md` or local ADRs. Never delete conflicting rules silently.
 6. Run `python tooling/sync.py --repo PATH --check` and add it to CI before merging the adoption PR.
 7. Run `python tooling/check_docs.py --repo PATH` to check changelog shape (DOC-005, DOC-006).

@@ -22,6 +22,7 @@ Decision numbers that each rule cited in its text. Records in this folder hold t
 | CS-002 | 119A |
 | CS-003 | 126A |
 | DART-008 | 016 |
+| DOC-008 | 171 |
 | ENG-013 | 145A |
 | FLUTTER-015 | 052 |
 | FLUTTER-027 | 067 |

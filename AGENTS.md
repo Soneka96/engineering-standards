@@ -2,6 +2,8 @@
 
 For AI agents changing this repository. It holds shared defaults, not any project's product architecture.
 
+@generic/answers.md
+
 Read [README.md](README.md) and [GOVERNANCE.md](GOVERNANCE.md) before changing rules.
 
 - Follow [Answers](generic/answers.md) for every message to the owner.

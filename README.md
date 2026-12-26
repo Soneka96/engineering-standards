@@ -57,7 +57,7 @@ git rev-parse HEAD
 python tooling/sync.py --repo ../my-project --source .
 ```
 
-**4.** In your project's `AGENTS.md`, link to the files in `ai/standards/`.
+**4.** In your project's `AGENTS.md`, link to the files in `ai/standards/`, and [import the answer rules](docs/adoption.md).
 
 **5.** Check that nobody edited the copy:
 
