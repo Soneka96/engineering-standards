@@ -23,7 +23,10 @@ What projects get from each version of these standards.
 - A check for the task register and task files.
 - NeoForge behaviour that needs a player is tested with a real client.
 - A rule other projects could use goes in the shared standards.
-- A new feature folder must stand on its own and needs the owner's approval.
+- Features are the product areas each project's owner lists.
+- Shared code must work unchanged in another project.
+- Java class names end with their type, in folders named after it.
+- Java constants live in one file.
 - Rules against obvious waste, and a performance check in reviews.
 - Agents skip a pull request only when the developer says so for that change.
 - A task needs nothing that happens after its merge, such as tagging or publishing.
