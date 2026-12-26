@@ -59,7 +59,7 @@ The check option is offline and checks that every managed local copy matches the
 
 ## Updating older lockfiles
 
-The lockfile schema is 3, which records the synced commit. Older lockfiles are **not accepted by `--check`**: run sync again and review the result.
+The lockfile schema is 3, which records the synced commit. Older lockfiles are **not accepted by `--check`**: move `ref` to a commit that writes schema 3, run sync and use the same commit in CI. Sync refuses an older commit.
 
 ## Java commit hook
 
@@ -92,7 +92,7 @@ A project with both a Java and a Python profile gets both hooks.
 
 ## Version update
 
-Change the ref if it is a commit, run sync, review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
+Change the ref if it is a commit and run sync. A project with a commit hook also runs `install.py` again and commits `.standards-hooks/` or `gradle/standards/`, or its CI check fails. Then review changed files, classify rule conflicts and open a consumer PR. Do not automatically roll out a standards change to all projects.
 
 ## Supported limitations
 

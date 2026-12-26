@@ -179,6 +179,14 @@ class SyncTests(unittest.TestCase):
             self.write_manifest()
             self.assertEqual(self.run_sync(), 1)
 
+    def test_refuses_a_commit_whose_own_check_cannot_read_the_lockfile(self):
+        (self.source / "tooling").mkdir()
+        (self.source / "tooling/sync.py").write_text('LOCK = {\n    "schema": 2,\n}\n')
+        self.commit_source()
+        self.assertEqual(self.run_sync(), 1)
+        self.assertFalse((self.consumer / sync.LOCK).exists())
+        self.assertFalse((self.consumer / sync.DESTINATION).exists())
+
     def test_resolves_transitive_profile_dependencies(self):
         (self.source / "profiles/flutter").mkdir(parents=True)
         (self.source / "profiles/flutter.md").write_text(

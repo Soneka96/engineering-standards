@@ -9,7 +9,7 @@
 | Git dependencies | The same model: a recorded commit that a tool moves. | Builds repeat, and updating is one command. |
 | Precedence | The more specific rule wins and names what it overrides. | A framework can need what a general rule forbids. |
 | Stacks | Every matching hook adapter is installed. | One stack must not switch another off. |
-| CI | The hook has a mode that checks every file. | CI and the hook then run the same commands. |
+| CI | The hook has a mode that checks every file. | CI then checks what the hook checks, without rewriting files. |
 | Enums | They may share a file, named after what they hold. | Constants are grouped by topic. |
 | Inheritance | What the language or a framework requires is allowed. | Tests and exceptions cannot avoid it. |
 

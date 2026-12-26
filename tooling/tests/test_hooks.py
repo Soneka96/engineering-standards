@@ -189,6 +189,11 @@ class CheckAllTests(Repo):
         self.write("pyproject.toml", '[tool.mypy]\nfiles = "."\n')
         self.assertEqual(hook.arguments(self.root, command, []), ["mypy", *excluded])
 
+    def test_the_hook_script_tells_mypy_to_leave_it_alone(self):
+        # A target such as "**/*.py" reaches the Java hook even with --exclude.
+        source = (ROOT / "tooling/hooks/pre_commit.py").read_text(encoding="utf-8")
+        self.assertIn("\n# mypy: ignore-errors\n", source)
+
 
 if __name__ == "__main__":
     unittest.main()

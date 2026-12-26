@@ -280,9 +280,20 @@ def verify_source(repo: Path, manifest: dict, source: Path) -> None:
     print("OK: standards match the pinned commit")
 
 
+def require_readable_lock(commit: str, source: Path) -> None:
+    """Refuse a commit whose own sync.py, which CI runs, expects an older lockfile than this one writes."""
+    if not run_git("-C", str(source), "ls-tree", commit, "--", "tooling/sync.py"):
+        return
+    script = run_git("-C", str(source), "show", f"{commit}:tooling/sync.py")
+    found = re.search(r'"schema": (\d+),', script)
+    if found and int(found[1]) < 3:
+        raise SyncError(f"Commit {commit[:7]} cannot check this lockfile; set ref to a newer commit or branch")
+
+
 def sync(repo: Path, manifest: dict, source: Path) -> None:
     previous = load_lock(repo)
     commit = resolve_commit(manifest["ref"], source)
+    require_readable_lock(commit, source)
     source_data = resolve_modules(manifest["modules"], source_reader(commit, source))
 
     target_root = repo / DESTINATION
