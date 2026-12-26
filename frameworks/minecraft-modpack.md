@@ -32,8 +32,9 @@ tools/
     places/               buildings, residents, loot
     shops/
     interface/            menus, textures, art
-  core/                   paths and constants of this pack
-  build.py                hands the content to Packwright
+  core/constants/         paths and constants of this pack
+  checks/                 verification and release checks
+  testing/                scripts for the isolated instances
 data/                     committed dumps of the pinned mod set
 tests/                    mirrors tools/
 docs/
