@@ -7,7 +7,9 @@
 | Scope | A profile for Minecraft modpacks, not modpacks in general. | Only Minecraft packs give evidence; other games handle load order and files differently. |
 | Python | A language file, separate from the modpack rules. | Other Python tools can use it alone. |
 | Layout | A pack holds content; Packwright holds one integration per mod. | A breaking change in a mod stays in one folder, for every pack. |
-| Small types | A module may hold a family of small value types. | One file for each tiny record adds navigation and no clarity. |
+| Classes per file | One, tests included, with no family exception. | A file name then says what is inside. |
+| Comments | Every function has one, in plain words, three lines at most. | A short label that only the author understands documents nothing. |
+| Enforcement | A script checks comments, classes and file names. | The rules existed and nothing checked them. |
 | Doc strings | Overrides and test methods need none. | The overridden method and the test name already say it. |
 | Commit hook | The shared hook gets a Python adapter. | HOOK-001 asks for one for each stack. |
 | Checks | `ruff` and `mypy`. | One linter and formatter, and a type check. |

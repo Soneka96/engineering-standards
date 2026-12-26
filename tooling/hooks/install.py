@@ -33,6 +33,7 @@ JAVA = Stack(pathlib.Path("gradle/standards"), {
 PYTHON = Stack(pathlib.Path(".standards-hooks"), {
     "tooling/hooks/pre_commit.py": "pre_commit.py",
     "tooling/hooks/python.json": "adapter.json",
+    "tooling/check_python.py": "check_python.py",
 })
 PYTHON_PROFILES = {"profiles/python-tool.md", "profiles/minecraft-modpack.md"}
 

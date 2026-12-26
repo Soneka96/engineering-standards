@@ -29,3 +29,4 @@ What projects get from each version of these standards.
 - A Minecraft modpack profile, with Python rules.
 - A profile for Python tools.
 - A commit hook for Python that formats, lints and type-checks.
+- Comments for every function, one class per file and files named after it, with a check.

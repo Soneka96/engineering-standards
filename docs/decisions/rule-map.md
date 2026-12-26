@@ -81,10 +81,12 @@ Decision numbers that each rule cited in its text. Records in this folder hold t
 | REDUX-011 | 149; 149–152 |
 | REDUX-013 | 030 and 033 |
 | REDUX-017 | 030 and 031 |
+| REVIEW-004 | 169 |
 | SITE-001 | 090B |
 | STYLE-002 | 125A + clarification |
 | STYLE-006 | 025 |
 | STYLE-007 | 025 and 029 |
+| STYLE-010 | 169 |
 | TEST-007 | 101A |
 | TS-001 | 097A |
 | TS-002 | 098A, 105 |
