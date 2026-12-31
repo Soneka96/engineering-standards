@@ -1,5 +1,6 @@
 """The Python check finds missing comments, crowded files and mismatched names."""
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +18,22 @@ class CheckPythonTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             return checker.check(Path(tmp).resolve())
+
+    def test_git_ignores_local_scripts_but_checks_tracked_and_visible_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".gitignore").write_text("local/\ntracked.py\n", encoding="utf-8")
+            (root / "local").mkdir()
+            (root / "local" / "ignored.py").write_text("def broken(:\n", encoding="utf-8")
+            for name in ("tracked.py", "visible.py", "deleted.py"):
+                (root / name).write_text("def f(): pass\n", encoding="utf-8")
+            subprocess.run(["git", "add", "-f", "tracked.py", "deleted.py"], cwd=root, check=True)
+            (root / "deleted.py").unlink()
+            self.assertEqual(checker.check(root), [
+                "tracked.py:1: f has no doc string (STYLE-001)",
+                "visible.py:1: f has no doc string (STYLE-001)",
+            ])
 
     def test_private_and_nested_functions_need_a_comment(self):
         found = self.problems({"a.py": 'def _read():\n    def inner():\n        pass\n'})
