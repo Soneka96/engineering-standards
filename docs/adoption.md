@@ -75,6 +75,8 @@ The hook formats the staged Java files and compiles with Error Prone before each
 
 The hook formats the staged Python files with `ruff`, then runs `ruff check`, `mypy` and the comment check. It uses the project's `.venv`, or else the Python that runs the hook.
 
+The style check uses Git's ignore rules. It checks tracked files and visible untracked files. Outside a Git checkout it scans the directory.
+
 1. Select a Python profile in the manifest and run sync.
 2. Install `ruff` and `mypy` into that Python, with pinned versions in `pyproject.toml`.
 3. Run `python tooling/hooks/install.py --repo PATH` from a clone of this repository. Each developer runs it once.

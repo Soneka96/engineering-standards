@@ -44,3 +44,4 @@ What projects get from each version of these standards.
 - New screens, art and buildings are shown before they are built.
 - Test steps for the developer are one line each, with the expected result.
 - The layer table ships with the writing rules.
+- The Python style check skips local files ignored by Git and still checks tracked files.
