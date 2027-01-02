@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RULE_DIRS = ("generic", "architectures", "languages", "frameworks", "profiles")
+RULE_DIRS = ("generic", "architectures", "languages", "frameworks", "domains", "profiles")
 spec = importlib.util.spec_from_file_location("rules_sync", ROOT / "tooling/sync.py")
 sync = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = sync
@@ -86,7 +86,7 @@ class RuleWritingTests(unittest.TestCase):
 
 
     def test_profiles_ship_every_shared_file_they_link(self):
-        link = re.compile(r"\]\(([^)#]*(?:generic|architectures|languages|frameworks)/[^)#]+\.md)")
+        link = re.compile(r"\]\(([^)#]*(?:generic|architectures|languages|frameworks|domains)/[^)#]+\.md)")
         for profile in sorted((ROOT / "profiles").glob("*.md")):
             if profile.name == "README.md":
                 continue

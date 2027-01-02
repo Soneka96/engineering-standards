@@ -5,7 +5,7 @@
 1. Safety, legal, privacy and system-specific security invariants cannot be relaxed by an ordinary override.
 2. The consumer's explicitly approved product and system contracts determine *what* the system must do.
 3. Shared standards determine default engineering *how*, within their declared scope.
-4. A more specific rule overrides a more general one: framework over architecture, over language, over generic. It names the rule it overrides.
+4. A more specific rule overrides a more general one: framework over architecture, over language, over generic. It names the rule it overrides. A domain rule governs the design of content and overrides no code rule.
 5. A project may add local requirements and documented exceptions to **overridable** shared rules. A local exception must identify rule ID, owner, reason and scope.
 
 If a conflict remains, do not guess a winner: document it and obtain maintainer approval. Existing code, passing tests or AI preference are not approval to change a rule.

@@ -16,7 +16,7 @@ this repository  -->  sync tool  -->  your-project/ai/standards/
 ```
 
 - **Profile:** the rules for one kind of code, such as Flutter or a Minecraft mod.
-- **Layers:** generic, architecture, language and framework. A profile lists the ones it needs.
+- **Layers:** generic, architecture, language, framework and domain. A profile lists the ones it needs.
 - **Rule ID:** every rule has a name, such as `ENG-001`, so you can point to it.
 
 ## Choose a profile
@@ -24,6 +24,7 @@ this repository  -->  sync tool  -->  your-project/ai/standards/
 | Your code | Profile |
 | --- | --- |
 | Flutter app | `profiles/flutter.md` |
+| Generated Minecraft places | `profiles/minecraft-structures.md`, next to a mod or pack profile |
 | React app | `profiles/typescript-react.md` |
 | Content website | `profiles/typescript-content.md` |
 | TypeScript backend | `profiles/typescript-backend.md` |

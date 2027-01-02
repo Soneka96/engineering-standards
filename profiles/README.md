@@ -22,14 +22,7 @@ A profile is the list of layers one kind of code follows.
 
 ## Layers
 
-Each rule is written once, in the highest layer where it is true.
-
-| Layer | Holds |
-| --- | --- |
-| [Generic](../generic/) | How everyone programs |
-| [Architectures](../architectures/README.md) | How code is organized, in any language |
-| [Languages](../languages/) | Only what a language does differently |
-| [Frameworks](../frameworks/) | Only what a framework forces |
+Each rule is written once, in the highest layer where it is true. [RULE-009](../generic/writing-rules.md) lists the layers.
 
 ## Profiles
 
@@ -43,6 +36,7 @@ Choose one profile for each kind of code.
 - [C++ / native integration](cpp-native.md): native hosts and adapters.
 - [Java + NeoForge mod](java-neoforge.md).
 - [Minecraft modpack](minecraft-modpack.md): pack content and its Python tooling.
+- [Minecraft structures](minecraft-structures.md): design of generated places, added next to a mod or pack profile.
 - [Python tool](python-tool.md): command line tools and libraries.
 
 A kind of code with no profile here, such as a Dart backend, has no shared architecture yet.

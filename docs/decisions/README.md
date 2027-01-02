@@ -59,6 +59,7 @@ An ADR records context, options, decision, consequences and status. Revisions su
 - [0170: Follow a branch and record the commit](0170-follow-a-branch.md)
 - [0171: What counts as a feature](0171-what-counts-as-a-feature.md)
 - [0172: Product features and type names](0172-product-features-and-type-names.md)
+- [0174: Domain layer and modpack lessons](0174-domain-layer.md)
 - [Rule to decision map](rule-map.md)
 
 ## Profile status (2026-12-23)
