@@ -207,6 +207,16 @@ class SyncTests(unittest.TestCase):
             "profiles/flutter/redux.md"])
         self.assertEqual(sync.main(["--repo", str(self.consumer), "--check"]), 0)
 
+    def test_distributes_a_domain_rule_file(self):
+        (self.source / "domains/structures").mkdir(parents=True)
+        (self.source / "domains/structures/design.md").write_text("Design\n")
+        self.commit_source()
+        self.manifest["modules"] = ["domains/structures/design.md"]
+        self.write_manifest()
+        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual((self.consumer / sync.DESTINATION /
+                          "domains/structures/design.md").read_text(), "Design\n")
+
     def test_rejects_dependency_cycle(self):
         (self.source / "profiles").mkdir()
         (self.source / "profiles/a.md").write_text(

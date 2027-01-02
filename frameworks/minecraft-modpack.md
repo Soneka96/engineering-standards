@@ -2,7 +2,7 @@
 
 Only what a Minecraft modpack forces.
 
-<!-- standards-requires: generic/engineering.md, generic/testing.md, generic/documentation.md -->
+<!-- standards-requires: generic/engineering.md, generic/testing.md, generic/documentation.md, languages/python.md -->
 
 **PACK-001 — One mod list and one lock (MUST).**
 - One file lists the mods the pack wants.
@@ -25,13 +25,12 @@ pack/
   mods.txt
   mods.lock.json
   overrides/              what ships, in the paths each mod reads
+content/                  one folder for each feature: numbers, names and text
+places/                   approved places
+assets/                   pictures of the pack itself
+devpack/                  test flavours, one small file each
 tools/
-  features/               what the pack offers, one folder each
-    economy/              values and prices
-    progression/          quests and rewards
-    places/               buildings, residents, loot
-    shops/
-    interface/            menus, textures, art
+  features/               what the pack builds, one folder each
   core/constants/         paths and constants of this pack
   checks/                 verification and release checks
   testing/                scripts for the isolated instances
@@ -51,8 +50,9 @@ cache/                    downloaded mods, ignored by Git
 - A feature does not import another feature's internals.
 
 **PACK-004 — Generated files (MUST).**
-- A generated file is committed and never edited by hand.
-- CI regenerates it and fails on a difference.
+- Output that the build writes for the game is not committed. CI builds it before it tests and packages.
+- A committed generated file, such as the lock file, a data dump or a synced copy, is never edited by hand.
+- CI regenerates each committed file that it can, and fails on a difference.
 
 **PACK-005 — One home for numbers and facts (MUST).**
 - Declare prices, rewards and limits in one typed source that the generators read.
@@ -96,5 +96,6 @@ cache/                    downloaded mods, ignored by Git
 **PACK-017 — Build with Packwright (MUST).**
 - Resolve, lock, check and package the pack with [Packwright](https://github.com/CubloomMods/Packwright).
 - Code that would work for any pack belongs in Packwright. The pack holds its content and a script that calls it.
-- The pack records the Packwright commit it builds with, and CI uses that commit.
-- `packwright update` moves it to the head of the branch the pack follows.
+- The pack takes Packwright from its `main` branch. This overrides PY-001 for this one dependency.
+- `packwright build` builds the pack and `packwright play` opens a test client.
+- Each test flavour is one small file in `devpack/`. Nothing Packwright creates for it is committed.

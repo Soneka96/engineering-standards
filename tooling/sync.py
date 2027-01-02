@@ -25,7 +25,7 @@ MANIFEST = ".engineering-standards.json"
 DESTINATION = Path("ai/standards")
 LOCK = Path("ai/standards.lock.json")
 ALLOWED_ROOTS = frozenset({
-    "generic", "architectures", "languages", "frameworks",
+    "generic", "architectures", "languages", "frameworks", "domains",
     "profiles", "templates",
 })
 ALLOWED_FILES = frozenset({"GOVERNANCE.md"})

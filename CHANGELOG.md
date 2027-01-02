@@ -39,3 +39,8 @@ What projects get from each version of these standards.
 - A project with Java and Python gets both commit hooks.
 - A hook mode that checks every file, for CI.
 - A more specific rule overrides a more general one.
+- A domain layer, with rules and a profile for generated Minecraft places.
+- Agents study existing behaviour before designing, and change nothing when only asked.
+- New screens, art and buildings are shown before they are built.
+- Test steps for the developer are one line each, with the expected result.
+- The layer table ships with the writing rules.
